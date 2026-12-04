@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أمين المخزن | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="storekeeper.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="storekeeper.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item active"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span>
+        </button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div>
+            <h1>لوحة تحكم أمين المخزن</h1>
+            <p class="welcome-subtitle">إدارة كاملة للوارد والصادر والأصناف والمخزون</p>
+        </div>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <div class="cards-grid">
+        <a href="imports.html" class="card">
+            <div class="card-icon imports"><i class="fas fa-box-open"></i></div>
+            <h2>الوارد</h2>
+            <p>فواتير الوارد والشراء من الموردين</p>
+            <div class="card-tags">
+                <span class="card-tag">فواتير شراء</span>
+                <span class="card-tag">موردين</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="exports.html" class="card">
+            <div class="card-icon exports"><i class="fas fa-box"></i></div>
+            <h2>الصادر</h2>
+            <p>فواتير الصرف للعمليات والعملاء</p>
+            <div class="card-tags">
+                <span class="card-tag">فواتير صرف</span>
+                <span class="card-tag">عملاء</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="alarms.html" class="card">
+            <div class="card-icon alarms"><i class="fas fa-bell"></i></div>
+            <h2>الإنذارات</h2>
+            <p>تنبيهات المخزون والصلاحية</p>
+            <div class="card-tags">
+                <span class="card-tag">نقص مخزون</span>
+                <span class="card-tag">انتهاء صلاحية</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="inventory.html" class="card">
+            <div class="card-icon inventory"><i class="fas fa-clipboard-list"></i></div>
+            <h2>الجرد</h2>
+            <p>حركات المخزون والتقارير</p>
+            <div class="card-tags">
+                <span class="card-tag">حركات</span>
+                <span class="card-tag">تقارير</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+        <a href="waste.html" class="card">
+            <div class="card-icon" style="background: linear-gradient(135deg, #a04a52, #bf616a);"><i class="fas fa-dumpster-fire"></i></div>
+            <h2>الهالك</h2>
+            <p>خسائر المخزون الشهرية والسنوية</p>
+            <div class="card-tags">
+                <span class="card-tag">خسائر</span>
+                <span class="card-tag">تخلص</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+        <a href="edit.html" class="card">
+            <div class="card-icon edit"><i class="fas fa-gear"></i></div>
+            <h2>الإعدادات</h2>
+            <p>إدارة الأصناف والتصنيفات والوحدات</p>
+            <div class="card-tags">
+                <span class="card-tag">تصنيفات</span>
+                <span class="card-tag">وحدات</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="items.html" class="card">
+            <div class="card-icon items"><i class="fas fa-cubes"></i></div>
+            <h2>الأصناف</h2>
+            <p>عرض وإدارة كل الأصناف</p>
+            <div class="card-tags">
+                <span class="card-tag">بحث</span>
+                <span class="card-tag">إضافة</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <!-- ✨ كارت العملاء الجديد -->
+        <a href="customers.html" class="card">
+            <div class="card-icon items" style="background: linear-gradient(135deg, #8f6e9e, #b48ad9);"><i class="fas fa-users"></i></div>
+            <h2>العملاء</h2>
+            <p>عرض وإدارة عملاء البيع الحر</p>
+            <div class="card-tags">
+                <span class="card-tag">عملاء</span>
+                <span class="card-tag">بيانات</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+    </div>
+</main>
+
+</body>
+</html>

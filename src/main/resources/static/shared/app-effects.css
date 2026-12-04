@@ -1,0 +1,325 @@
+/* ═══════════════════════════════════════════════════════════════
+   APP-EFFECTS.CSS v20 — Glassmorphism Pro (Staff Cards Fix)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ══════════ 1. ROTATING HALO ══════════ */
+body[data-fx-glow="true"] .sidebar-logo {
+    position: relative;
+    background: var(--bg-card);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+body[data-fx-glow="true"] .sidebar-logo > i {
+    position: relative; z-index: 2;
+    color: var(--accent); text-shadow: 0 0 10px var(--accent);
+}
+body[data-fx-glow="true"] .sidebar-logo::before {
+    content: ''; position: absolute; inset: -6px; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0%, var(--accent) 25%, transparent 50%, var(--accent) 75%, transparent 100%);
+    z-index: 1; animation: appHaloSpin 3s linear infinite;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+}
+body[data-fx-glow="true"] .sidebar-logo:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+@keyframes appHaloSpin { 100% { transform: rotate(360deg); } }
+
+/* ══════════ 2. CARD EFFECTS (Spotlight & Tilt) ══════════ */
+body[data-fx-spotlight="true"] :is(
+    .card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card,
+    .item-card, .kpi-card, .hero-card,
+    .staff-card,
+    .mini-stat, .chart-card, .db-pool-card,
+    .profile-card, .salary-card, .featured-card
+) { position: relative; overflow: hidden; }
+body[data-fx-spotlight="true"] :is(
+    .table-container, .table-wrap, .invoices-table-wrap, .expired-wrap, .cart-wrap
+) { position: relative; }
+body[data-fx-spotlight="true"] :is(
+    .card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card,
+    .item-card, .kpi-card, .hero-card,
+    .staff-card,
+    .mini-stat, .chart-card, .db-pool-card,
+    .profile-card, .salary-card, .featured-card,
+    .table-container, .table-wrap, .invoices-table-wrap, .expired-wrap, .cart-wrap
+)::after {
+    content: ''; position: absolute; inset: 0;
+    pointer-events: none; z-index: 10;
+    background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.08), transparent 40%);
+    opacity: 0; transition: opacity 0.3s ease;
+}
+body[data-fx-spotlight="true"] :is(
+    .card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card,
+    .item-card, .kpi-card, .hero-card,
+    .staff-card,
+    .mini-stat, .chart-card, .db-pool-card,
+    .profile-card, .salary-card, .featured-card,
+    .table-container, .table-wrap, .invoices-table-wrap, .expired-wrap, .cart-wrap
+):hover::after { opacity: 1; }
+
+body[data-fx-tilt="true"] :is(
+    .card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card,
+    .item-card, .kpi-card, .hero-card,
+    .staff-card,
+    .mini-stat, .chart-card, .db-pool-card,
+    .profile-card, .salary-card, .featured-card
+) {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0px));
+    transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+}
+body[data-fx-tilt="true"] :is(
+    .card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card,
+    .item-card, .kpi-card, .hero-card,
+    .staff-card,
+    .mini-stat, .chart-card, .db-pool-card,
+    .profile-card, .salary-card, .featured-card
+):hover {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px) scale(1.01);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15), 0 0 20px color-mix(in srgb, var(--accent) 30%, transparent);
+    border-color: rgba(255,255,255,0.3);
+}
+
+/* ══════════ 3. STAGGERED ENTRY ══════════ */
+@keyframes fxStaggerIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+body[data-fx-stagger="true"] :is(
+    .card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card,
+    .main-card, .kpi-card, .hero-card,
+    .staff-card,
+    .mini-stat, .chart-card, .db-pool-card,
+    .profile-card, .salary-card, .featured-card,
+    .search-panel, .filter-panel, .search-bar, .filter-bar,
+    .section-title, .tabs-container, .tabs-header, .toolbar,
+    .cards-grid, .stats-grid, .stats-bar,
+    .pagination-bar, .pagination-container
+) {
+    animation: fxStaggerIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: var(--stagger-delay, 0s);
+}
+
+/* ══════════ 4. MAGNETIC BUTTONS ══════════ */
+body[data-fx-magnetic="true"] :is(
+    .btn-primary, .btn-action, .btn-search, .btn-reset, .btn-save,
+    .btn-primary-sm, .btn-outline-sm, .btn-success-sm, .btn-apply, .btn-view,
+    .btn-search-sm, .btn-outline, .btn-success, .btn-profitability
+) {
+    transform: translate(var(--mg-x, 0px), var(--mg-y, 0px));
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s, box-shadow 0.3s;
+    will-change: transform;
+}
+body[data-fx-magnetic="true"] :is(
+    .btn-primary, .btn-action, .btn-search, .btn-reset, .btn-save,
+    .btn-primary-sm, .btn-outline-sm, .btn-success-sm, .btn-apply, .btn-view,
+    .btn-search-sm, .btn-outline, .btn-success, .btn-profitability
+):hover {
+    transform: translate(var(--mg-x, 0px), var(--mg-y, 0px)) translateY(-2px) scale(1.02);
+    box-shadow: 0 5px 15px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* ══════════ 5. PREMIUM SKELETONS ══════════ */
+@keyframes fxSkeletonShimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+body[data-fx-skeleton="true"] :is(.skeleton, .skeleton-card, .skeleton-line) {
+    background: linear-gradient(90deg,
+        rgba(255,255,255,0.03) 25%,
+        rgba(255,255,255,0.1) 50%,
+        rgba(255,255,255,0.03) 75%) !important;
+    background-size: 200% 100% !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border-radius: 8px;
+    animation: fxSkeletonShimmer 1.8s infinite linear !important;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* ══════════ 6. STRONG RIPPLE ══════════ */
+.app-ripple {
+    position: fixed; border-radius: 50%;
+    border: 4px solid var(--accent);
+    box-shadow: 0 0 15px var(--accent);
+    pointer-events: none; z-index: 99999;
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 1;
+    animation: appRippleExpand 0.6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    will-change: transform, opacity;
+}
+@keyframes appRippleExpand {
+    0%   { transform: translate(-50%, -50%) scale(0.1); opacity: 1; border-width: 6px; }
+    100% { transform: translate(-50%, -50%) scale(3);   opacity: 0; border-width: 1px; }
+}
+
+/* ══════════ 7. FULL TRANSPARENT UI ══════════ */
+
+body[data-fx-transparent="true"] .sidebar {
+    background: rgba(20, 20, 30, 0.65) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+body[data-fx-transparent="true"] :is(
+    .card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card,
+    .item-card, .kpi-card, .hero-card, .main-card, .featured-card,
+    .profile-card, .salary-card, .formula-box, .info-box,
+    .staff-card,
+    .search-panel, .filter-panel, .search-bar, .filter-bar,
+    .table-container, .table-wrap, .invoices-table-wrap, .expired-wrap, .cart-wrap,
+    .modal, .view-modal, .display-settings-panel, .notif-panel, .cmd-palette,
+    .dsp-section, .batch-detail-card,
+    .tab-content, .tabs-container, .tabs-header,
+    .pagination-bar, .pagination-container,
+    .stats-bar, .stat-chip, .filter-result,
+    .mini-stat, .chart-card, .db-pool-card, .recent-list,
+    .maint-section, .maint-action-card, .tables-selection,
+    .status-option, .shift-option
+) {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow:
+        0 8px 32px 0 rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.2) !important;
+}
+
+/* ═══ Staff Card Fix — Header + Type Borders ═══ */
+body[data-fx-transparent="true"] .staff-card-header {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+body[data-fx-transparent="true"] .staff-card.type-op-nurse        { border-right: 4px solid #5e81ac !important; }
+body[data-fx-transparent="true"] .staff-card.type-op-clean        { border-right: 4px solid #8fbcbb !important; }
+body[data-fx-transparent="true"] .staff-card.type-anesthesia-tech { border-right: 4px solid #b48ead !important; }
+body[data-fx-transparent="true"] .staff-card.type-ward-nurse      { border-right: 4px solid #a3be8c !important; }
+body[data-fx-transparent="true"] .staff-card.type-ward-clean      { border-right: 4px solid #d4a94b !important; }
+
+/* ═══ Tables — reset internal backgrounds ═══ */
+body[data-fx-transparent="true"] table { background: transparent !important; }
+body[data-fx-transparent="true"] tbody,
+body[data-fx-transparent="true"] tbody tr,
+body[data-fx-transparent="true"] tbody td {
+    background-color: transparent !important;
+}
+body[data-fx-transparent="true"] thead { background: rgba(0, 0, 0, 0.25) !important; }
+body[data-fx-transparent="true"] th {
+    color: rgba(255, 255, 255, 0.85) !important;
+    background: transparent !important;
+}
+body[data-fx-transparent="true"] td {
+    border-color: rgba(255, 255, 255, 0.05) !important;
+}
+body[data-fx-transparent="true"] tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.03) !important;
+}
+body[data-fx-transparent="true"] tbody tr:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* ═══ Pagination ═══ */
+body[data-fx-transparent="true"] :is(.pagination-bar, .pagination-container) :is(.btn-page, .page-info, .pagination-info) {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #fff !important;
+}
+
+/* ═══ SweetAlert2 ═══ */
+body[data-fx-transparent="true"] .swal2-popup {
+    background: rgba(20, 20, 30, 0.92) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+    color: #fff !important;
+}
+body[data-fx-transparent="true"] .swal2-popup .swal2-title,
+body[data-fx-transparent="true"] .swal2-popup .swal2-html-container,
+body[data-fx-transparent="true"] .swal2-popup .swal2-content {
+    color: #fff !important;
+}
+body[data-fx-transparent="true"] .swal2-container.swal2-backdrop-show {
+    background: rgba(0, 0, 0, 0.55) !important;
+}
+
+/* ═══ Charts ═══ */
+body[data-fx-transparent="true"] .chart-body,
+body[data-fx-transparent="true"] .chart-body canvas {
+    background: transparent !important;
+}
+
+/* ═══ Inputs ═══ */
+body[data-fx-transparent="true"] :is(input, select, textarea) {
+    background: rgba(0, 0, 0, 0.2) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+}
+body[data-fx-transparent="true"] select option {
+    background: #1a1a2e !important;
+    color: #fff !important;
+}
+body[data-fx-transparent="true"] .main-content {
+    background: transparent !important;
+}
+
+body[data-fx-transparent="true"] .stat-label,
+body[data-fx-transparent="true"] .stat-desc,
+body[data-fx-transparent="true"] p,
+body[data-fx-transparent="true"] h1,
+body[data-fx-transparent="true"] h2,
+body[data-fx-transparent="true"] h3 {
+    text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+
+/* ══════════ 8. AURORA ══════════ */
+.app-aurora-bg {
+    position: fixed; inset: 0; pointer-events: none;
+    z-index: -2; overflow: hidden; opacity: 0.7;
+}
+.app-aurora-blob {
+    position: absolute; width: 80vw; height: 80vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 50%, transparent) 0%, transparent 60%);
+    filter: blur(100px);
+    will-change: transform;
+    animation: appAuroraFloat calc(20s + var(--i, 0) * 5s) ease-in-out infinite alternate;
+}
+.app-aurora-blob:nth-child(1) { top: -30%; left: -15%; --i: 0; }
+.app-aurora-blob:nth-child(2) {
+    bottom: -30%; right: -15%; --i: 1;
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent-light) 50%, transparent) 0%, transparent 60%);
+}
+@keyframes appAuroraFloat {
+    0%   { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(15vw, -15vh) scale(1.2); }
+}
+
+/* ══════════ 9. CUSTOM BACKGROUND ══════════ */
+.app-custom-bg {
+    position: fixed; inset: 0; z-index: -1;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    pointer-events: none; opacity: 0;
+    transition: opacity 0.7s ease; will-change: opacity;
+}
+body[data-fx-bg="custom"] .app-custom-bg { opacity: 1; }
+body[data-fx-bg="custom"] .app-custom-bg::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(0, 0, 0, 0.3); pointer-events: none;
+}
+body[data-fx-bg="custom"]::before { opacity: 0 !important; }
+
+/* ══════════ 10. REDUCED MOTION ══════════ */
+@media (prefers-reduced-motion: reduce) {
+    .app-aurora-blob, body[data-fx-glow="true"] .sidebar-logo::before { animation: none !important; }
+    .app-ripple { display: none !important; }
+    body[data-fx-tilt="true"] :is(.card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card, .item-card, .kpi-card, .hero-card, .staff-card, .mini-stat, .chart-card, .db-pool-card) { transform: none !important; }
+    body[data-fx-magnetic="true"] :is(.btn-primary, .btn-action, .btn-primary-sm, .btn-outline-sm, .btn-success-sm) { transform: none !important; }
+    body[data-fx-stagger="true"] :is(.card, .stat-card, .surgery-card, .doctor-card, .room-card, .worker-card, .main-card, .kpi-card, .hero-card, .staff-card, .mini-stat, .chart-card, .db-pool-card, .search-panel, .filter-panel, .search-bar, .filter-bar, .section-title, .tabs-container, .tabs-header, .toolbar, .cards-grid, .stats-grid, .stats-bar, .pagination-bar, .pagination-container) { animation: none !important; }
+}

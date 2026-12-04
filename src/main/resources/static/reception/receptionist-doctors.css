@@ -1,0 +1,93 @@
+/* ═══ Sidebar ═══ */
+        .sidebar { background: var(--sidebar-bg); width: 260px; min-width: 260px; height: 100vh; height: 100dvh; position: fixed; top: 0; right: 0; z-index: 100; display: flex; flex-direction: column; }
+        .sidebar-header { padding: 1.5rem 1.2rem; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .sidebar-logo { background: linear-gradient(135deg, var(--accent), var(--accent-light)); width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.8rem; color: white; font-size: 2rem; transition: transform 0.5s ease; }
+        .sidebar-logo:hover { transform: scale(1.1) rotate(5deg); }
+        .sidebar-header h2 { color: var(--sidebar-text); font-size: 1.1rem; font-weight: 700; }
+        .sidebar-header p { color: var(--text-muted); font-size: 0.8rem; margin-top: 0.2rem; }
+        .sidebar-nav { flex: 1; padding: 1rem 0.8rem; display: flex; flex-direction: column; gap: 0.3rem; overflow-y: auto; }
+        .nav-item { display: flex; align-items: center; gap: 0.8rem; padding: 0.85rem 1rem; color: var(--sidebar-text); border-radius: 0.8rem; cursor: pointer; border: none; background: transparent; width: 100%; font-size: 0.9rem; font-family: inherit; opacity: 0.7; transition: all 0.3s; text-decoration: none; }
+        .nav-item:hover, .nav-item.active { background: var(--sidebar-hover); opacity: 1; }
+        .nav-item.active { border-right: 3px solid var(--accent); }
+        .nav-item i { width: 24px; text-align: center; font-size: 1.1rem; transition: transform 0.3s ease; }
+        .nav-item:hover i { transform: translateX(-3px); }
+        .sidebar-footer { padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); }
+        .logout-btn { display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem; color: var(--sidebar-text); border-radius: 0.8rem; cursor: pointer; border: none; background: transparent; width: 100%; font-size: 0.9rem; font-family: inherit; opacity: 0.7; transition: all 0.3s; }
+        .logout-btn:hover { background: rgba(191,97,106,0.2); color: var(--danger); opacity: 1; }
+
+        /* ═══ Main ═══ */
+        .main-content { flex: 1; margin-right: 260px; padding: 1.5rem; overflow-y: auto; height: 100vh; height: 100dvh; }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+        .top-bar h1 { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 0.6rem; }
+        .top-bar h1 .badge-count { font-size: 0.9rem; background: var(--accent); color: white; padding: 0.2rem 0.7rem; border-radius: 2rem; }
+
+        /* ═══ Stats ═══ */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-card { background: var(--bg-card); border-radius: 1rem; padding: 1.2rem; box-shadow: 0 4px 15px var(--shadow); display: flex; align-items: center; gap: 1rem; transition: all 0.3s; border-right: 4px solid var(--accent); }
+        .stat-card:hover { transform: translateY(-4px); }
+        .stat-icon { width: 55px; height: 55px; border-radius: 0.8rem; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: white; flex-shrink: 0; }
+        .stat-icon.total { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); }
+        .stat-icon.surgeons { background: linear-gradient(135deg, #5e81ac, #4c6f9c); }
+        .stat-icon.anesthesiologists { background: linear-gradient(135deg, #b48ead, #8f6b8a); }
+        .stat-icon.available { background: linear-gradient(135deg, var(--success), #7a9d5c); }
+        .stat-icon.busy { background: linear-gradient(135deg, var(--danger), #c76c73); }
+        .stat-icon.specs { background: linear-gradient(135deg, #d08770, #b36a54); }
+        .stat-info { display: flex; flex-direction: column; gap: 0.2rem; }
+        .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--text-primary); }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+
+        /* ═══ Filter ═══ */
+        .filter-panel { background: var(--bg-card); border-radius: 1rem; padding: 1rem 1.2rem; box-shadow: 0 4px 15px var(--shadow); margin-bottom: 1rem; display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: flex-end; }
+        .filter-field { display: flex; flex-direction: column; gap: 0.3rem; flex: 1; min-width: 150px; }
+        .filter-field label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+        .filter-field input, .filter-field select { padding: 0.7rem 1rem; border: 2px solid var(--border); border-radius: 0.7rem; font-size: 0.85rem; outline: none; font-family: inherit; background: var(--bg-card); color: var(--text-primary); }
+        .filter-field input:focus, .filter-field select:focus { border-color: var(--accent); }
+        .btn-reset { background: var(--bg-card); color: var(--text-secondary); border: 2px solid var(--border); padding: 0.7rem 1.2rem; border-radius: 0.8rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; font-family: inherit; transition: all 0.3s; }
+        .btn-reset:hover { border-color: var(--danger); color: var(--danger); }
+
+        /* ═══ Doctors Grid ═══ */
+        .doctors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+        .doctor-card { background: var(--bg-card); border-radius: 1rem; box-shadow: 0 4px 15px var(--shadow); border: 2px solid var(--border); overflow: hidden; transition: all 0.3s; }
+        .doctor-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px var(--shadow); border-color: var(--accent); }
+
+        .doctor-card.role-surgeon { border-right: 4px solid #5e81ac; }
+        .doctor-card.role-anesthesiologist { border-right: 4px solid #b48ead; }
+
+        .doctor-card-header { padding: 1rem; background: var(--bg-hover); display: flex; align-items: center; gap: 0.8rem; }
+        .doctor-avatar { width: 55px; height: 55px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; font-weight: 800; flex-shrink: 0; }
+        .doctor-avatar.surgeon { background: linear-gradient(135deg, #5e81ac, #81a1c1); }
+        .doctor-avatar.anesthesiologist { background: linear-gradient(135deg, #b48ead, #d08770); }
+
+        .doctor-name-block { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; overflow: hidden; }
+        .doctor-name { font-size: 1rem; font-weight: 800; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .doctor-id { font-size: 0.7rem; color: var(--text-muted); }
+
+        .doctor-card-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+        .doctor-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+        .doctor-label { color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 0.4rem; }
+        .doctor-label i { width: 16px; text-align: center; }
+        .doctor-value { color: var(--text-primary); font-weight: 700; text-align: left; direction: ltr; }
+
+        .status-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 700; }
+        .status-available { background: rgba(163,190,140,0.2); color: var(--success); }
+        .status-busy { background: rgba(191,97,106,0.2); color: var(--danger); }
+
+        .role-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 700; }
+        .role-badge.role-surgeon { background: rgba(94,129,172,0.2); color: #4c6f9c; }
+        .role-badge.role-anesthesiologist { background: rgba(180,142,173,0.2); color: #8f6b8a; }
+
+        .spec-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.3rem 0.7rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 700; background: rgba(94,129,172,0.2); color: var(--accent); }
+
+        .empty-state { grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-muted); }
+        .empty-state i { font-size: 3rem; display: block; margin-bottom: 1rem; opacity: 0.5; }
+
+        .skeleton { background: linear-gradient(90deg, var(--bg-hover) 25%, var(--border) 50%, var(--bg-hover) 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 0.5rem; height: 200px; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        /* ═══ Responsive ═══ */
+        @media (max-width: 768px) {
+            .sidebar { width: 70px; min-width: 70px; }
+            .sidebar-header h2, .sidebar-header p, .nav-item span, .logout-btn span { display: none; }
+            .main-content { margin-right: 70px; padding: 1rem; }
+            .doctors-grid { grid-template-columns: 1fr; }
+        }

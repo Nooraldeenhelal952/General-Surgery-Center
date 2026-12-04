@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تفاصيل الصنف | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="item-details.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="item-details.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item active"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='items.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1 id="pageTitle">تفاصيل الصنف</h1>
+        </div>
+        <div class="top-bar-actions">
+            <!-- ✅ إصلاح: زر التعديل يفتح الصنف الحالي مباشرة -->
+            <button class="btn-outline" id="editItemBtn">
+                <i class="fas fa-edit"></i> تعديل
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero-card" id="heroCard">
+        <div class="hero-icon" id="heroIcon" style="background: linear-gradient(135deg, var(--accent), var(--accent-light));">
+            <i class="fas fa-cube"></i>
+        </div>
+        <div class="hero-info">
+            <div class="hero-name" id="heroName">جاري التحميل...</div>
+            <div class="hero-meta" id="heroMeta"></div>
+            <div class="hero-badges" id="heroBadges"></div>
+        </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+        <div class="kpi-card green">
+            <div class="kpi-icon green"><i class="fas fa-cubes"></i></div>
+            <div class="kpi-info">
+                <div class="kpi-label">الرصيد الحالي</div>
+                <div class="kpi-value" id="kpiQty">0</div>
+            </div>
+        </div>
+        <div class="kpi-card blue">
+            <div class="kpi-icon blue"><i class="fas fa-coins"></i></div>
+            <div class="kpi-info">
+                <div class="kpi-label">رأس المال المستثمر</div>
+                <div class="kpi-value" id="kpiCapital">0.00</div>
+            </div>
+        </div>
+        <div class="kpi-card gold">
+            <div class="kpi-icon gold"><i class="fas fa-chart-line"></i></div>
+            <div class="kpi-info">
+                <div class="kpi-label">الربح المحقق</div>
+                <div class="kpi-value" id="kpiProfit">0.00</div>
+            </div>
+        </div>
+        <div class="kpi-card red">
+            <div class="kpi-icon red"><i class="fas fa-layer-group"></i></div>
+            <div class="kpi-info">
+                <div class="kpi-label">عدد الدفعات</div>
+                <div class="kpi-value" id="kpiBatches">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-header">
+        <button class="tab-btn active" data-tab="info"><i class="fas fa-info-circle"></i> الأساسية</button>
+        <button class="tab-btn" data-tab="batches"><i class="fas fa-boxes"></i> الدفعات</button>
+        <button class="tab-btn" data-tab="transactions"><i class="fas fa-exchange-alt"></i> الحركات</button>
+    </div>
+
+    <!-- Tab 1: Info -->
+    <div class="tab-content active" id="tab-info">
+        <div class="info-grid" id="infoGrid">
+            <div class="info-field"><span class="info-label">جاري التحميل...</span></div>
+        </div>
+    </div>
+
+    <!-- Tab 2: Batches -->
+    <div class="tab-content" id="tab-batches">
+        <div class="table-wrap">
+            <div class="scroll-inner">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>رقم الدفعة</th>
+                        <th>تاريخ الانتهاء</th>
+                        <th>الكمية المتبقية</th>
+                        <th>سعر الشراء</th>
+                        <th>أقل سعر بيع</th>
+                        <th>المورد</th>
+                        <th>الحالة</th>
+                    </tr>
+                    </thead>
+                    <tbody id="batchesBody">
+                    <tr><td colspan="8" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: Transactions -->
+    <div class="tab-content" id="tab-transactions">
+        <div class="table-wrap">
+            <div class="scroll-inner">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>التاريخ</th>
+                        <th>النوع</th>
+                        <th>الكمية</th>
+                        <th>المرجع</th>
+                        <th>الدفعة</th>
+                        <th>بواسطة</th>
+                    </tr>
+                    </thead>
+                    <tbody id="txnsBody">
+                    <tr><td colspan="7" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+
+</body>
+</html>

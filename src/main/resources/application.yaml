@@ -1,0 +1,145 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+spring:
+  application:
+    name: surgery-center
+  output:
+    ansi:
+      enabled: always
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/surgery_center?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=UTF-8}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: HikariPool-Surgery
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-init-sql: SET SESSION information_schema_stats_expiry = 0
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
+        generate_statistics: false
+        jdbc:
+          batch_size: 20
+          time_zone: UTC
+
+  jackson:
+    date-format: yyyy-MM-dd
+    time-zone: Africa/Cairo
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+backup:
+  directory: ${BACKUP_DIR:backups}
+  max:
+    keep: 10
+  mysqldump:
+    path: ${MYSQLDUMP_PATH:C:/Program Files/MySQL/MySQL Server 9.7/bin/mysqldump.exe}
+  mysql:
+    path: ${MYSQL_PATH:C:/Program Files/MySQL/MySQL Server 9.7/bin/mysql.exe}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: ${SWAGGER_ENABLED:false}
+    operations-sorter: alpha
+    tags-sorter: alpha
+    display-request-duration: true
+    try-it-out-enabled: true
+    filter: true
+  show-actuator: true
+  default-produces-media-type: application/json
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,httpexchanges,threaddump,caches,scheduledtasks,loggers,mappings
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+    info:
+      enabled: true
+    httpexchanges:
+      enabled: true
+    threaddump:
+      enabled: true
+    caches:
+      enabled: true
+    metrics:
+      enabled: true
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    enable:
+      hikaricp: true
+      hibernate: true
+      jvm: true
+      system: true
+      process: true
+      tomcat: true
+      http: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 50ms, 100ms, 500ms, 1s, 5s
+  httpexchanges:
+    recording:
+      include: TIME_TAKEN
+  observations:
+    http:
+      server:
+        requests:
+          name: http.server.requests
+
+info:
+  app:
+    name: General Surgery Center
+    version: 1.0.0
+    description: نظام إدارة مركز الجراحة العامة
+    java-version: 21
+
+logging:
+  level:
+    root: INFO
+    com.general.surgerycenter: INFO
+    org.springframework.security: INFO
+    org.springframework.web: INFO
+    org.springframework.data: INFO
+    org.hibernate: INFO
+    org.hibernate.SQL: WARN
+    org.hibernate.stat: INFO
+    org.springframework.boot.actuate: INFO
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/surgery-center.log

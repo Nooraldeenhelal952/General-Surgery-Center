@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>العملاء | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="customers.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="customers.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item active"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1>العملاء</h1>
+        <div class="top-bar-actions">
+            <button class="btn-primary-sm" onclick="openCustomerModal()"><i class="fas fa-plus"></i> عميل جديد</button>
+            <button class="btn-primary-sm" onclick="loadCustomers(currentPage)"><i class="fas fa-sync-alt"></i> تحديث</button>
+        </div>
+    </div>
+
+    <div class="search-bar">
+        <div class="search-group"><label>الاسم</label><input type="text" id="searchName" placeholder="اسم العميل..."></div>
+        <div class="search-group"><label>الهاتف</label><input type="text" id="searchPhone" placeholder="01xxxxxxxxx" inputmode="numeric" maxlength="11"></div>
+        <div class="search-group"><label>الرقم القومي</label><input type="text" id="searchNationalId" placeholder="14 رقم" inputmode="numeric" maxlength="14"></div>
+        <div class="search-actions">
+            <button class="btn-primary-sm" onclick="applyFilter(0)"><i class="fas fa-search"></i> بحث</button>
+            <button class="btn-outline-sm" onclick="resetSearch()"><i class="fas fa-redo"></i> إعادة</button>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th style="width:50px;">#</th>
+                <th>الاسم</th>
+                <th style="width:160px;">الهاتف</th>
+                <th style="width:170px;">الرقم القومي</th>
+                <th>العنوان</th>
+                <th>ملاحظات</th>
+                <th style="width:150px;">إجراء</th>
+            </tr>
+            </thead>
+            <tbody id="customersBody">
+            <tr><td colspan="7" class="empty-row">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-container" id="customersPagination"></div>
+</main>
+
+<!-- Modal: Add/Edit Customer -->
+<div class="modal-overlay" id="customerModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeCustomerModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-user"></i>
+            <h2 id="customerModalTitle">عميل جديد</h2>
+        </div>
+        <div class="form-grid">
+            <div class="field">
+                <label>الاسم *</label>
+                <input type="text" id="custName" maxlength="100" placeholder="اسم العميل الكامل">
+            </div>
+            <div class="field">
+                <label>الهاتف (اختياري)</label>
+                <input type="text" id="custPhone" maxlength="11" placeholder="01xxxxxxxxx"
+                       inputmode="numeric" autocomplete="off">
+                <span class="err-msg" id="custPhoneErr"></span>
+            </div>
+            <div class="field">
+                <label>الرقم القومي (اختياري)</label>
+                <input type="text" id="custNationalId" maxlength="14" placeholder="14 رقم"
+                       inputmode="numeric" autocomplete="off">
+                <span class="err-msg" id="custNationalIdErr"></span>
+            </div>
+            <div class="field">
+                <label>العنوان</label>
+                <input type="text" id="custAddress" maxlength="200" placeholder="العنوان (اختياري)">
+            </div>
+            <div class="field">
+                <label>ملاحظات</label>
+                <textarea id="custNotes" maxlength="500" placeholder="ملاحظات إضافية (اختياري)"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-outline-sm" onclick="closeCustomerModal()"><i class="fas fa-times"></i> إلغاء</button>
+            <button class="btn-success-sm" onclick="saveCustomer()"><i class="fas fa-save"></i> حفظ</button>
+        </div>
+    </div>
+</div>
+
+
+</body>
+</html>

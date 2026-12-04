@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الإنذارات | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="alarms.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="alarms.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item active"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-bell" style="color:var(--warning);"></i> الإنذارات</h1>
+        <div class="top-bar-actions">
+            <button class="btn-primary-sm" id="refreshBtn" onclick="refreshAll(false)">
+                <i class="fas fa-sync-alt"></i> تحديث
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-info">
+                <span class="stat-label">دفعات قاربت على الانتهاء</span>
+                <span class="stat-value" id="statExpiryCount">0</span>
+            </div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="fas fa-boxes-stacked"></i></div>
+            <div class="stat-info">
+                <span class="stat-label">أصناف تحتاج إعادة طلب</span>
+                <span class="stat-value" id="statLowStockCount">0</span>
+            </div>
+        </div>
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+                <span class="stat-label">الحالة العامة</span>
+                <span class="stat-value" id="statGeneralStatus" style="font-size:1.05rem;line-height:1.4;">-</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-header">
+        <button class="tab-btn active" data-tab="expiry">
+            <i class="fas fa-hourglass-half"></i> انتهاء الصلاحية
+            <span class="tab-count" id="expiryTabCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="lowstock">
+            <i class="fas fa-arrow-trend-down"></i> مخزون منخفض
+            <span class="tab-count" id="lowStockTabCount">0</span>
+        </button>
+    </div>
+
+    <!-- Tab 1: Expiry Alerts -->
+    <div class="tab-content active" id="tab-expiry">
+        <div class="toolbar">
+            <label><i class="fas fa-calendar-alt"></i> نطاق الإنذار:</label>
+
+            <div class="lead-presets">
+                <button type="button" class="lead-preset" data-days="7">7 أيام</button>
+                <button type="button" class="lead-preset" data-days="14">14 يوم</button>
+                <button type="button" class="lead-preset active" data-days="30">30 يوم</button>
+                <button type="button" class="lead-preset" data-days="60">60 يوم</button>
+                <button type="button" class="lead-preset" data-days="90">90 يوم</button>
+            </div>
+
+            <div class="lead-custom">
+                <input type="number" id="leadTimeCustom" min="1" max="365" value="30" placeholder="مخصص">
+                <span class="lead-unit">يوم</span>
+            </div>
+
+            <div class="spacer"></div>
+            <span style="font-size:0.8rem;color:var(--text-muted);">
+                <i class="fas fa-info-circle"></i> الدفعات التي تنتهي صلاحيتها خلال الفترة المحددة
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>رقم الدفعة</th>
+                    <th>الصنف</th>
+                    <th>تاريخ الانتهاء</th>
+                    <th>المتبقي</th>
+                    <th>الكمية</th>
+                    <th>المورد</th>
+                    <th>الحالة</th>
+                </tr>
+                </thead>
+                <tbody id="expiryBody">
+                <tr><td colspan="8" class="empty-row"><div class="loading-spinner"><i class="fas fa-spinner"></i> جاري التحميل...</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tab 2: Low Stock Alerts -->
+    <div class="tab-content" id="tab-lowstock">
+        <div class="toolbar">
+            <span style="font-size:0.8rem;color:var(--text-muted);">
+                <i class="fas fa-info-circle"></i> الأصناف النشطة التي وصل مخزونها إلى حد إعادة الطلب أو أقل
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>الصنف</th>
+                    <th>الفئة</th>
+                    <th>النوع</th>
+                    <th>الوحدة</th>
+                    <th>حد إعادة الطلب</th>
+                    <th>الرصيد الحالي</th>
+                    <th>المستوى</th>
+                </tr>
+                </thead>
+                <tbody id="lowStockBody">
+                <tr><td colspan="8" class="empty-row"><div class="loading-spinner"><i class="fas fa-spinner"></i> جاري التحميل...</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+
+</body>
+</html>

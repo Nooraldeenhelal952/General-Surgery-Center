@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الفواتير | الاستقبال</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="receptionist-invoices.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="receptionist-invoices.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+        <p>لوحة تحكم الاستقبال</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="receptionist.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="surgeries.html"><i class="fas fa-procedures"></i><span>العمليات</span></a>
+        <a class="nav-item" href="patients.html"><i class="fas fa-user-injured"></i><span>المرضى</span></a>
+        <a class="nav-item" href="receptionist-rooms.html"><i class="fas fa-door-open"></i><span>الغرف</span></a>
+        <a class="nav-item" href="receptionist-doctors.html"><i class="fas fa-user-doctor"></i><span>الأطباء</span></a>
+        <a class="nav-item" href="receptionist-staff.html"><i class="fas fa-user-md"></i><span>الموظفين</span></a>
+        <a class="nav-item active" href="receptionist-invoices.html"><i class="fas fa-file-invoice-dollar"></i><span>الفواتير</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-file-invoice-dollar"></i> فواتير العمليات <span class="badge-count" id="totalCount">0</span></h1>
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-field">
+            <label>رقم العملية</label>
+            <input type="number" id="filterSurgeryId" placeholder="ID">
+        </div>
+        <div class="filter-field">
+            <label>اسم المريض</label>
+            <input type="text" id="filterPatientName" placeholder="بحث بالاسم">
+        </div>
+        <div class="filter-field">
+            <label>من تاريخ</label>
+            <input type="date" id="filterDateFrom">
+        </div>
+        <div class="filter-field">
+            <label>إلى تاريخ</label>
+            <input type="date" id="filterDateTo">
+        </div>
+        <div class="filter-field">
+            <label>الفاتورة</label>
+            <select id="filterInvoiceStatus">
+                <option value="">الكل</option>
+                <option value="HAS">لديها فاتورة</option>
+                <option value="MISSING">بدون فاتورة</option>
+            </select>
+        </div>
+        <button class="btn-search" id="searchBtn"><i class="fas fa-search"></i> بحث</button>
+        <button class="btn-reset" id="resetBtn"><i class="fas fa-redo"></i> إعادة</button>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>المريض</th>
+                <th>التاريخ</th>
+                <th><i class="fas fa-door-closed th-icon"></i> غرفة العمليات</th>
+                <th><i class="fas fa-bed th-icon"></i> غرفة الإفاقة</th>
+                <th><i class="fas fa-coins th-icon"></i> الإجمالي</th>
+                <th>إجراءات</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody">
+            <tr><td colspan="7" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-bar" id="paginationBar"></div>
+</main>
+
+<!-- Invoice Details Modal -->
+<div class="modal-overlay" id="invoiceModalOverlay">
+    <div class="modal" id="invoiceModal">
+        <button class="modal-close" id="invoiceModalClose"><i class="fas fa-times"></i></button>
+        <div id="invoiceModalContent"></div>
+    </div>
+</div>
+
+
+</body>
+</html>

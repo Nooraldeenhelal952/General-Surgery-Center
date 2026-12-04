@@ -1,0 +1,15 @@
+{
+  "name": "General Surgery Center",
+  "short_name": "SurgeryCenter",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2b3339",
+  "theme_color": "#2b3339",
+  "icons": [
+    {
+      "src": "/images/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

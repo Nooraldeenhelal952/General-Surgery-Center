@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الجرد | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="inventory.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="inventory.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item active"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1>الجرد</h1>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>من تاريخ</label>
+            <input type="date" id="filterFrom">
+        </div>
+        <div class="filter-group">
+            <label>إلى تاريخ</label>
+            <input type="date" id="filterTo">
+        </div>
+        <div class="filter-group">
+            <label>الصنف</label>
+            <select id="filterItem">
+                <option value="">جميع الأصناف</option>
+            </select>
+        </div>
+        <button class="btn-apply" onclick="refreshStats()"><i class="fas fa-sync-alt"></i> تحديث</button>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-coins"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">رأس المال المستثمر</div>
+                <div class="stat-value" id="capitalValue">0</div>
+                <div class="stat-sub">قيمة المخزون الحالي</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">إجمالي الإيرادات</div>
+                <div class="stat-value" id="revenueValue">0</div>
+                <div class="stat-sub" id="revenuePeriod">خلال الفترة</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon gold"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">ربح الأصناف</div>
+                <div class="stat-value" id="itemsProfitValue">0</div>
+                <div class="stat-sub" id="itemsProfitPeriod">خلال الفترة</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-tools"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">ربح الأدوات</div>
+                <div class="stat-value" id="equipmentProfitValue">0</div>
+                <div class="stat-sub" id="equipmentProfitPeriod">خلال الفترة</div>
+            </div>
+        </div>
+        <div class="stat-card loss-card">
+            <div class="stat-icon red"><i class="fas fa-dumpster-fire"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">قيمة الهالك الحالي</div>
+                <div class="stat-value" id="expiredStockValue">0</div>
+                <div class="stat-sub">دفعات منتهية برصيد</div>
+            </div>
+        </div>
+        <div class="stat-card total-card">
+            <div class="stat-icon"><i class="fas fa-sigma"></i></div>
+            <div class="stat-content">
+                <div class="stat-label">الإجمالي</div>
+                <div class="stat-value" id="totalProfitValue" style="font-size: 2rem;">0</div>
+                <div class="stat-sub">ربح الأصناف + ربح الأدوات</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expired Batches Section -->
+    <div class="batch-breakdown-section">
+        <div class="section-title">
+            <i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i>
+            الدفعات المنتهية برصيد
+            <span class="count-badge" id="expiredCount">0</span>
+        </div>
+
+        <div class="expired-wrap">
+            <div class="scroll-inner">
+                <table class="expired-table">
+                    <thead>
+                    <tr>
+                        <th style="width:35px;">#</th>
+                        <th>رقم الدفعة</th>
+                        <th>الصنف</th>
+                        <th>تاريخ الانتهاء</th>
+                        <th>الكمية</th>
+                        <th>سعر الشراء</th>
+                        <th>قيمة الخسارة</th>
+                        <th style="width:120px;">إجراء</th>
+                    </tr>
+                    </thead>
+                    <tbody id="expiredBody">
+                    <tr><td colspan="8" class="empty-state"><i class="fas fa-spinner fa-spin"></i>جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="expired-total" id="expiredTotalBox" style="display:none;">
+                <span class="label"><i class="fas fa-calculator"></i> إجمالي قيمة الهالك:</span>
+                <span class="value" id="expiredTotal">0.00 ج.م</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Batch Breakdown -->
+    <div class="batch-breakdown-section">
+        <div class="section-title"><i class="fas fa-cube" style="color:var(--accent);"></i> تفصيل دفعة</div>
+
+        <div class="batch-picker">
+            <div class="search-wrap">
+                <input type="text" id="batchSearchInput" placeholder="ابحث برقم الدفعة أو اسم الصنف..." autocomplete="off">
+                <i class="fas fa-search"></i>
+            </div>
+            <select id="batchSelect">
+                <option value="">اختر دفعة...</option>
+            </select>
+            <button class="btn-icon" onclick="loadBatchesForSelect()" title="تحديث قائمة الدفعات">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button class="btn-view" onclick="loadSelectedBatch()">
+                <i class="fas fa-eye"></i> عرض
+            </button>
+        </div>
+
+        <div class="batch-detail-card" id="batchDetailContainer">
+            <div class="empty-state">
+                <i class="fas fa-cube"></i>
+                <strong>اختر دفعة من القائمة</strong>
+                لعرض تفاصيلها وحركاتها
+            </div>
+        </div>
+    </div>
+</main>
+
+
+</body>
+</html>

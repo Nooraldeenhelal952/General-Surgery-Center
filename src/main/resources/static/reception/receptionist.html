@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة الاستقبال | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="receptionist.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="receptionist.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+        <p>لوحة تحكم الاستقبال</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item active" href="receptionist.html">
+            <i class="fas fa-home"></i><span>الرئيسية</span>
+        </a>
+        <a class="nav-item" href="surgeries.html">
+            <i class="fas fa-procedures"></i><span>العمليات</span>
+        </a>
+        <a class="nav-item" href="patients.html">
+            <i class="fas fa-user-injured"></i><span>المرضى</span>
+        </a>
+        <a class="nav-item" href="receptionist-rooms.html">
+            <i class="fas fa-door-open"></i><span>الغرف</span>
+        </a>
+        <a class="nav-item" href="receptionist-doctors.html">
+            <i class="fas fa-user-doctor"></i><span>الأطباء</span>
+        </a>
+        <a class="nav-item" href="receptionist-staff.html">
+            <i class="fas fa-user-md"></i><span>الموظفين</span>
+        </a>
+        <a class="nav-item" href="receptionist-invoices.html">
+            <i class="fas fa-file-invoice-dollar"></i><span>الفواتير</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn">
+            <i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span>
+        </button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div>
+            <h1>لوحة الاستقبال</h1>
+            <p class="welcome-subtitle">إدارة كاملة للعمليات والمرضى والموارد</p>
+        </div>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <div class="cards-grid">
+        <a href="surgeries.html" class="card">
+            <div class="card-icon surgeries"><i class="fas fa-procedures"></i></div>
+            <h2>العمليات</h2>
+            <p>جدولة وإدارة العمليات الجراحية</p>
+            <div class="card-tags">
+                <span class="card-tag">المراحل الأربعة</span>
+                <span class="card-tag">طبيب التخدير</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="patients.html" class="card">
+            <div class="card-icon patients"><i class="fas fa-user-injured"></i></div>
+            <h2>المرضى</h2>
+            <p>سجل المرضى والملفات الطبية</p>
+            <div class="card-tags">
+                <span class="card-tag">جهات الطوارئ</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="receptionist-rooms.html" class="card">
+            <div class="card-icon rooms"><i class="fas fa-door-open"></i></div>
+            <h2>الغرف</h2>
+            <p>حالة غرف العمليات والإفاقة</p>
+            <div class="card-tags">
+                <span class="card-tag">عمليات / إفاقة</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="receptionist-doctors.html" class="card">
+            <div class="card-icon doctors"><i class="fas fa-user-doctor"></i></div>
+            <h2>الأطباء</h2>
+            <p>الجراحين وأطباء التخدير</p>
+            <div class="card-tags">
+                <span class="card-tag">جراحين</span>
+                <span class="card-tag">طبيب تخدير</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="receptionist-staff.html" class="card">
+            <div class="card-icon staff"><i class="fas fa-user-md"></i></div>
+            <h2>الموظفين</h2>
+            <p>سجل الموظفين والأدوار</p>
+            <div class="card-tags">
+                <span class="card-tag">طاقم عمليات</span>
+                <span class="card-tag">طاقم إفاقة</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="receptionist-invoices.html" class="card">
+            <div class="card-icon invoices"><i class="fas fa-file-invoice-dollar"></i></div>
+            <h2>الفواتير</h2>
+            <p>فواتير المرضى والمدفوعات</p>
+            <div class="card-tags">
+                <span class="card-tag">غرفة عمليات</span>
+                <span class="card-tag">غرفة إفاقة</span>
+            </div>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+    </div>
+</main>
+
+
+</body>
+</html>

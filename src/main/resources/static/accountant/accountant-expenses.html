@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المصروفات | لوحة المحاسب</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="../shared/accountant-ui.css">
+    <link rel="stylesheet" href="accountant-expenses.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/accountant-ui.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="accountant-expenses.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-calculator"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="accountant.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="accountant-dashboard.html"><i class="fas fa-chart-pie"></i><span>الملخص المالي</span></a>
+        <a class="nav-item" href="accountant-charts.html"><i class="fas fa-chart-bar"></i><span>التحليلات البيانية</span></a>
+        <a class="nav-item" href="accountant-revenues.html"><i class="fas fa-coins"></i><span>الإيرادات</span></a>
+        <a class="nav-item active" href="accountant-expenses.html"><i class="fas fa-money-bill-wave"></i><span>المصروفات</span></a>
+        <a class="nav-item" href="accountant-profitability.html"><i class="fas fa-chart-line"></i><span>الربحية</span></a>
+        <a class="nav-item" href="accountant-workers.html"><i class="fas fa-users"></i><span>العمال</span></a>
+        <a class="nav-item" href="accountant-loans.html"><i class="fas fa-hand-holding-usd"></i><span>السلف</span></a>
+        <a class="nav-item" href="accountant-maintenance.html"><i class="fas fa-tools"></i><span>الصيانات</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='accountant.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1><i class="fas fa-money-bill-transfer"></i> المصروفات</h1>
+        </div>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <!-- ✨ الفلتر الموحد (يطبق على كل الـ tabs) -->
+    <div class="unified-filter-bar">
+        <div class="filter-field">
+            <label><i class="fas fa-calendar-alt"></i> من تاريخ</label>
+            <input type="date" id="globalDateFrom">
+        </div>
+        <div class="filter-field">
+            <label><i class="fas fa-calendar-alt"></i> إلى تاريخ</label>
+            <input type="date" id="globalDateTo">
+        </div>
+        <div class="quick-ranges">
+            <button class="quick-range-btn" data-range="today" onclick="setGlobalRange('today',event)">اليوم</button>
+            <button class="quick-range-btn" data-range="week" onclick="setGlobalRange('week',event)">الأسبوع</button>
+            <button class="quick-range-btn active" data-range="month" onclick="setGlobalRange('month',event)">الشهر</button>
+            <button class="quick-range-btn" data-range="year" onclick="setGlobalRange('year',event)">السنة</button>
+            <button class="quick-range-btn" data-range="all" onclick="setGlobalRange('all',event)">الكل</button>
+        </div>
+        <button class="btn-primary" id="applyGlobalFilter"><i class="fas fa-search"></i> عرض</button>
+        <button class="btn-outline" id="resetGlobalFilter"><i class="fas fa-redo"></i> إعادة</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container">
+        <button class="tab-btn active" data-tab="salaries"><i class="fas fa-money-bill-wave"></i> الرواتب</button>
+        <button class="tab-btn" data-tab="purchases"><i class="fas fa-cart-shopping"></i> المشتريات</button>
+        <button class="tab-btn" data-tab="loans"><i class="fas fa-hand-holding-usd"></i> السلف</button>
+        <button class="tab-btn" data-tab="maintenance"><i class="fas fa-tools"></i> الصيانات</button>
+        <button class="tab-btn" data-tab="writeoffs"><i class="fas fa-dumpster-fire"></i> الهالك</button>
+        <button class="tab-btn" data-tab="summary"><i class="fas fa-chart-pie"></i> المجمّعة</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 1: Salaries
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content active" id="tab-salaries">
+        <div class="stats-grid">
+            <div class="stat-card" style="border-right-color:#bf616a;">
+                <div class="stat-icon red"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي الرواتب</span>
+                    <span class="stat-desc">مجموع مستحقات الشيفتات في الفترة</span>
+                    <span class="stat-value" id="salTotal">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-clock"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">عدد الشيفتات</span>
+                    <span class="stat-desc">عدد الحضور المسجل</span>
+                    <span class="stat-value" id="salCount">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-users"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">عدد الموظفين</span>
+                    <span class="stat-desc">عدد الموظفين الذين حضروا</span>
+                    <span class="stat-value" id="salStaffCount">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon teal"><i class="fas fa-calculator"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">متوسط الشيفت</span>
+                    <span class="stat-desc">متوسط سعر الشيفت الواحد</span>
+                    <span class="stat-value" id="salAvg">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>التاريخ</th><th>الموظف</th><th>النوع</th>
+                    <th>الشيفت</th><th>السعر</th><th>ملاحظات</th>
+                </tr>
+                </thead>
+                <tbody id="salTableBody">
+                <tr><td colspan="7" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="salPagination"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 2: Purchases
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content" id="tab-purchases">
+        <div class="stats-grid">
+            <div class="stat-card" style="border-right-color:#bf616a;">
+                <div class="stat-icon red"><i class="fas fa-cart-shopping"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي المشتريات</span>
+                    <span class="stat-desc">فواتير شراء الأدوية والمستلزمات</span>
+                    <span class="stat-value" id="purTotal">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-file-invoice"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">عدد الفواتير</span>
+                    <span class="stat-desc">عدد فواتير الشراء في الفترة</span>
+                    <span class="stat-value" id="purCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>التاريخ</th><th>المورد</th>
+                    <th>رقم فاتورة المورد</th><th>عدد الأصناف</th><th>الإجمالي</th>
+                </tr>
+                </thead>
+                <tbody id="purTableBody">
+                <tr><td colspan="6" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="purPagination"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 3: Loans
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content" id="tab-loans">
+        <div class="stats-grid">
+            <div class="stat-card" style="border-right-color:#d08770;">
+                <div class="stat-icon orange"><i class="fas fa-arrow-up"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي السلف</span>
+                    <span class="stat-desc">السلف الممنوحة للموظفين</span>
+                    <span class="stat-value" id="loaGross">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#4c8b3f;">
+                <div class="stat-icon green"><i class="fas fa-arrow-down"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي السدادات</span>
+                    <span class="stat-desc">ما تم استرداده من السلف</span>
+                    <span class="stat-value positive" id="loaRepaid">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#bf616a;">
+                <div class="stat-icon red"><i class="fas fa-equals"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">صافي المصروف</span>
+                    <span class="stat-desc">السلف − السدادات</span>
+                    <span class="stat-value" id="loaNet">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-list-ol"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">عدد السلف</span>
+                    <span class="stat-desc">عدد السلف في الفترة</span>
+                    <span class="stat-value" id="loaCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>التاريخ</th><th>الموظف</th><th>النوع</th>
+                    <th>المبلغ</th><th>المسدد</th><th>المتبقي</th><th>الحالة</th>
+                </tr>
+                </thead>
+                <tbody id="loaTableBody">
+                <tr><td colspan="8" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="loaPagination"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 4: Maintenance
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content" id="tab-maintenance">
+        <div class="stats-grid">
+            <div class="stat-card" style="border-right-color:#d4a94b;">
+                <div class="stat-icon yellow"><i class="fas fa-tools"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي الصيانات</span>
+                    <span class="stat-desc">تكلفة صيانات الغرف والمعدات</span>
+                    <span class="stat-value" id="mntTotal">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-list-ol"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">عدد السجلات</span>
+                    <span class="stat-desc">عدد سجلات الصيانة</span>
+                    <span class="stat-value" id="mntCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>التاريخ</th><th>نوع الصيانة</th>
+                    <th>الغرفة</th><th>السعر</th><th>ملاحظات</th>
+                </tr>
+                </thead>
+                <tbody id="mntTableBody">
+                <tr><td colspan="6" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="mntPagination"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 5: Write-offs (الهالك)
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content" id="tab-writeoffs">
+        <div class="stats-grid">
+            <div class="stat-card" style="border-right-color:#8b0000;">
+                <div class="stat-icon darkred"><i class="fas fa-dumpster-fire"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">قيمة الهالك الحالي</span>
+                    <span class="stat-desc">دفعات منتهية الصلاحية برصيد حالي</span>
+                    <span class="stat-value negative" id="woCurrentValue">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#bf616a;">
+                <div class="stat-icon red"><i class="fas fa-fire"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">خسائر التخلص في الفترة</span>
+                    <span class="stat-desc">قيمة الدفعات التي تم إتلافها</span>
+                    <span class="stat-value negative" id="woPeriodLoss">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange"><i class="fas fa-list-ol"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">عدد حركات التخلص</span>
+                    <span class="stat-desc">عدد عمليات الإتلاف في الفترة</span>
+                    <span class="stat-value" id="woWriteOffCount">0</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-boxes"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">دفعات منتهية حالياً</span>
+                    <span class="stat-desc">عدد الدفعات التي انتهت صلاحيتها ولم تُتلف</span>
+                    <span class="stat-value" id="woExpiredBatchCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>الدفعات المنتهية الحالية (برصيد)</span>
+            <span class="count-badge" id="expiredBatchCount">0</span>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>رقم الدفعة</th><th>الصنف</th><th>تاريخ الانتهاء</th>
+                    <th>الكمية</th><th>سعر الشراء</th><th>القيمة الإجمالية</th><th>المورد</th>
+                </tr>
+                </thead>
+                <tbody id="expiredBatchesBody">
+                <tr><td colspan="8" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title">
+            <i class="fas fa-history"></i>
+            <span>حركات التخلص من الهالك في الفترة</span>
+            <span class="count-badge" id="writeOffMovementsCount">0</span>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>التاريخ</th><th>رقم الدفعة</th><th>الصنف</th>
+                    <th>الكمية</th><th>تكلفة الوحدة</th><th>إجمالي الخسارة</th><th>بواسطة</th>
+                </tr>
+                </thead>
+                <tbody id="writeOffsTableBody">
+                <tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="woPagination"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 6: Summary
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content" id="tab-summary">
+        <div class="section-title operational">
+            <i class="fas fa-briefcase"></i>
+            <span>المصروفات التشغيلية</span>
+            <span class="count-badge" style="background:#5c8a6f;">رواتب + مشتريات + صيانات</span>
+        </div>
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="stat-card" style="border-right-color:#b48ead;">
+                <div class="stat-icon purple"><i class="fas fa-money-bill-wave"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">الرواتب</span>
+                    <span class="stat-desc">رواتب وحضور الموظفين</span>
+                    <span class="stat-value" id="sumSalaries">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#5e81ac;">
+                <div class="stat-icon blue"><i class="fas fa-cart-shopping"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">المشتريات</span>
+                    <span class="stat-desc">فواتير شراء الأدوية والمستلزمات</span>
+                    <span class="stat-value" id="sumPurchases">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#d4a94b;">
+                <div class="stat-icon yellow"><i class="fas fa-tools"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">الصيانات</span>
+                    <span class="stat-desc">صيانات الغرف والمعدات</span>
+                    <span class="stat-value" id="sumMaintenance">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#5c8a6f;">
+                <div class="stat-icon darkgreen"><i class="fas fa-briefcase"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي التشغيلية</span>
+                    <span class="stat-desc">رواتب + مشتريات + صيانات</span>
+                    <span class="stat-value" id="sumOperational" style="color:#4c8b3f;">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title extra">
+            <i class="fas fa-list"></i>
+            <span>مصروفات إضافية</span>
+            <span class="count-badge" style="background:#d08770;">سلف + هالك</span>
+        </div>
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="stat-card" style="border-right-color:#d08770;">
+                <div class="stat-icon orange"><i class="fas fa-hand-holding-usd"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">السلف (صافي)</span>
+                    <span class="stat-desc">السلف الممنوحة ناقص السدادات</span>
+                    <span class="stat-value" id="sumLoans">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#8b0000;">
+                <div class="stat-icon darkred"><i class="fas fa-dumpster-fire"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">الهالك</span>
+                    <span class="stat-desc">قيمة الدفعات المنتهية المُتلفة</span>
+                    <span class="stat-value negative" id="sumWriteOff">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#81a1c1;">
+                <div class="stat-icon blue"><i class="fas fa-minus-circle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">الإجمالي بدون هالك</span>
+                    <span class="stat-desc">التشغيلية + السلف (بدون هالك)</span>
+                    <span class="stat-value" id="sumWithoutWriteOff">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns: 1fr; margin-top: 0.5rem;">
+            <div class="stat-card" style="border-right-color:#bf616a; border-right-width: 6px; background: linear-gradient(135deg, color-mix(in srgb, var(--danger) 6%, var(--bg-card)), var(--bg-card));">
+                <div class="stat-icon red"><i class="fas fa-sack-dollar"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label" style="font-size: 0.9rem;">الإجمالي الكلي للمصروفات</span>
+                    <span class="stat-desc">تشغيلية + سلف + هالك</span>
+                    <span class="stat-value negative" id="sumGrand" style="font-size: 2rem;">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="background: var(--bg-card); border-radius: 1rem; box-shadow: 0 4px 15px var(--shadow); overflow: hidden; margin-top: 1.5rem;">
+            <div style="padding: 1rem 1.2rem; background: var(--bg-hover); border-bottom: 1px solid var(--border);">
+                <h3 style="color: var(--text-primary); font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-calendar-alt" style="color: var(--accent);"></i>
+                    التفاصيل الشهرية
+                </h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="monthly-table">
+                    <thead>
+                    <tr>
+                        <th>الشهر</th><th>الرواتب</th><th>المشتريات</th>
+                        <th>السلف (صافي)</th><th>الصيانات</th><th>الهالك</th><th>الإجمالي</th>
+                    </tr>
+                    </thead>
+                    <tbody id="monthlyTableBody">
+                    <tr><td colspan="7" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                    </tbody>
+                    <tfoot id="monthlyTableFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الهالك والخسائر | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="waste.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="waste.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item active"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-dumpster-fire" style="color:var(--danger);"></i> الهالك والخسائر</h1>
+        <div class="top-bar-actions">
+            <button class="btn-outline-sm" onclick="setQuickRange('month')"><i class="fas fa-calendar-day"></i> هذا الشهر</button>
+            <button class="btn-outline-sm" onclick="setQuickRange('year')"><i class="fas fa-calendar"></i> هذه السنة</button>
+            <button class="btn-primary-sm" onclick="refreshAll()"><i class="fas fa-sync-alt"></i> تحديث</button>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="filter-group">
+            <label>من تاريخ</label>
+            <input type="date" id="filterFrom">
+        </div>
+        <div class="filter-group">
+            <label>إلى تاريخ</label>
+            <input type="date" id="filterTo">
+        </div>
+        <button class="btn-apply" onclick="refreshAll()"><i class="fas fa-filter"></i> تطبيق</button>
+        <button class="btn-apply" onclick="resetFilters()" style="background:var(--bg-hover);color:var(--text-secondary);"><i class="fas fa-redo"></i> إعادة</button>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="fas fa-skull-crossbones"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">قيمة الهالك الحالي</div>
+                <div class="stat-value" id="statExpiredValue">0.00</div>
+                <div class="stat-sub">دفعات منتهية برصيد لم يتم التخلص منها</div>
+            </div>
+        </div>
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="fas fa-fire"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">خسائر الفترة</div>
+                <div class="stat-value" id="statLossValue">0.00</div>
+                <div class="stat-sub" id="statLossPeriod">—</div>
+            </div>
+        </div>
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-list-check"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">عدد عمليات التخلص</div>
+                <div class="stat-value" id="statCount">0</div>
+                <div class="stat-sub" id="statCountPeriod">—</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon" style="color:var(--accent);"><i class="fas fa-calculator"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">متوسط الخسارة / عملية</div>
+                <div class="stat-value" id="statAvgLoss">0.00</div>
+                <div class="stat-sub">خلال الفترة المحددة</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Breakdown -->
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-chart-column" style="color:var(--warning);"></i> الخسائر الشهرية</h2>
+            <span class="badge" id="monthlyCountBadge">0 شهر</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:50px;">#</th>
+                    <th>الشهر</th>
+                    <th>إجمالي الخسارة</th>
+                    <th>عدد العمليات</th>
+                    <th>متوسط العملية</th>
+                    <th style="width:200px;">المساهمة</th>
+                </tr>
+                </thead>
+                <tbody id="monthlyBody">
+                <tr><td colspan="6" class="empty-row"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+                <tfoot id="monthlyFooter" style="display:none;">
+                <tr style="background:var(--bg-hover);font-weight:800;">
+                    <td colspan="2" style="text-align:left;padding:0.8rem 1rem;">الإجمالي:</td>
+                    <td class="total-loss-cell" id="monthlyTotalLoss">0.00</td>
+                    <td id="monthlyTotalCount">0</td>
+                    <td id="monthlyAvgOverall">0.00</td>
+                    <td></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- Write-offs Movements -->
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-list-ul" style="color:var(--accent);"></i> سجل حركات التخلص</h2>
+            <span class="badge" id="movementsCountBadge">0 حركة</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:50px;">#</th>
+                    <th>التاريخ</th>
+                    <th>رقم الدفعة</th>
+                    <th>الصنف</th>
+                    <th>الفئة</th>
+                    <th>الكمية</th>
+                    <th>سعر الشراء</th>
+                    <th>قيمة الخسارة</th>
+                    <th>بواسطة</th>
+                </tr>
+                </thead>
+                <tbody id="movementsBody">
+                <tr><td colspan="9" class="empty-row"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-container" id="movementsPagination"></div>
+    </div>
+
+    <!-- Expired Batches with Stock -->
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> دفعات منتهية برصيد (تحتاج إجراء)</h2>
+            <span class="badge badge-danger" id="expiredBatchesCountBadge">0 دفعة</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:50px;">#</th>
+                    <th>رقم الدفعة</th>
+                    <th>الصنف</th>
+                    <th>تاريخ الانتهاء</th>
+                    <th>الكمية المتبقية</th>
+                    <th>سعر الشراء</th>
+                    <th>قيمة الخسارة المتوقعة</th>
+                    <th style="width:130px;">إجراء</th>
+                </tr>
+                </thead>
+                <tbody id="expiredBatchesBody">
+                <tr><td colspan="8" class="empty-row"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+                <tfoot id="expiredBatchesFooter" style="display:none;">
+                <tr style="background:rgba(191,97,106,0.1);font-weight:800;">
+                    <td colspan="6" style="text-align:left;padding:0.8rem 1rem;color:var(--danger);">إجمالي قيمة الهالك المتوقعة:</td>
+                    <td class="total-loss-cell" id="expiredBatchesTotal">0.00</td>
+                    <td></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

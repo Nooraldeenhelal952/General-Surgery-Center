@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الموظفين | الاستقبال</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="receptionist-staff.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="receptionist-staff.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+        <p>لوحة تحكم الاستقبال</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="receptionist.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="surgeries.html"><i class="fas fa-procedures"></i><span>العمليات</span></a>
+        <a class="nav-item" href="patients.html"><i class="fas fa-user-injured"></i><span>المرضى</span></a>
+        <a class="nav-item" href="receptionist-rooms.html"><i class="fas fa-door-open"></i><span>الغرف</span></a>
+        <a class="nav-item" href="receptionist-doctors.html"><i class="fas fa-user-doctor"></i><span>الأطباء</span></a>
+        <a class="nav-item active" href="receptionist-staff.html"><i class="fas fa-user-md"></i><span>الموظفين</span></a>
+        <a class="nav-item" href="receptionist-invoices.html"><i class="fas fa-file-invoice-dollar"></i><span>الفواتير</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-user-md"></i> الموظفين <span class="badge-count" id="totalCount">0</span></h1>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon si-total"><i class="fas fa-users"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statTotal">0</span>
+                <span class="stat-label">إجمالي الطاقم الطبي</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-op-nurse"><i class="fas fa-user-nurse"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statOpNurse">0</span>
+                <span class="stat-label">ممرض عمليات</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-op-clean"><i class="fas fa-broom"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statOpClean">0</span>
+                <span class="stat-label">عامل عمليات</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-anesthesia-tech"><i class="fas fa-syringe"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statAnesthesiaTech">0</span>
+                <span class="stat-label">فني تخدير</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-ward-nurse"><i class="fas fa-user-nurse"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statWardNurse">0</span>
+                <span class="stat-label">ممرض داخلي</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon si-ward-clean"><i class="fas fa-broom"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statWardClean">0</span>
+                <span class="stat-label">عامل داخلي</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-field">
+            <label>الاسم</label>
+            <input type="text" id="filterName" placeholder="بحث بالاسم">
+        </div>
+        <div class="filter-field">
+            <label>الهاتف</label>
+            <input type="text" id="filterPhone" placeholder="بحث بالهاتف">
+        </div>
+        <div class="filter-field">
+            <label>نوع الموظف</label>
+            <select id="filterType">
+                <option value="">الكل</option>
+                <optgroup label="— طاقم العمليات —">
+                    <option value="OPERATIONS_NURSE">ممرض عمليات</option>
+                    <option value="OPERATIONS_CLEANER">عامل عمليات</option>
+                    <option value="ANESTHESIA_TECH">فني تخدير</option>
+                </optgroup>
+                <optgroup label="— طاقم الإفاقة —">
+                    <option value="WARD_NURSE">ممرض داخلي</option>
+                    <option value="WARD_CLEANER">عامل داخلي</option>
+                </optgroup>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label>الحالة</label>
+            <select id="filterStatus">
+                <option value="">الكل</option>
+                <option value="true">نشط</option>
+                <option value="false">غير نشط</option>
+            </select>
+        </div>
+        <button class="btn-reset" id="resetBtn"><i class="fas fa-redo"></i> إعادة</button>
+    </div>
+
+    <div class="staff-grid" id="staffGrid">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+    </div>
+</main>
+
+
+</body>
+</html>

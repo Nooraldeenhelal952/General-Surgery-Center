@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة المدير | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="admin.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <button class="nav-item active"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" onclick="window.location.href='users.html'"><i class="fas fa-users"></i><span>المستخدمين</span></button>
+        <button class="nav-item" onclick="window.location.href='staff.html'"><i class="fas fa-user-md"></i><span>الموظفين</span></button>
+        <button class="nav-item" onclick="window.location.href='doctors.html'"><i class="fas fa-user-doctor"></i><span>الأطباء</span></button>
+        <button class="nav-item" onclick="window.location.href='rooms.html'"><i class="fas fa-door-open"></i><span>الغرف</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-audit.html'"><i class="fas fa-clipboard-list"></i><span>سجل العمليات</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-maintenance.html'"><i class="fas fa-tools"></i><span>صيانة النظام</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-monitoring.html'"><i class="fas fa-heartbeat"></i><span>مراقبة النظام</span></button>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1>لوحة المدير</h1>
+        <div class="top-bar-actions">
+            <!-- 🎯 زر إعدادات العرض بيتحقن هنا تلقائياً بواسطة App.js -->
+        </div>
+    </div>
+
+    <div class="cards-grid">
+        <!-- ═══ بطاقات العدّادات الأربعة ═══ -->
+        <a href="users.html" class="card">
+            <div class="card-icon users"><i class="fas fa-users"></i></div>
+            <h3 id="usersCount">--</h3>
+            <p>المستخدمين</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+        <a href="staff.html" class="card">
+            <div class="card-icon staff"><i class="fas fa-user-md"></i></div>
+            <h3 id="staffCount">--</h3>
+            <p>الموظفين</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+        <a href="doctors.html" class="card">
+            <div class="card-icon doctors"><i class="fas fa-user-doctor"></i></div>
+            <h3 id="doctorsCount">--</h3>
+            <p>الأطباء</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+        <a href="rooms.html" class="card">
+            <div class="card-icon rooms"><i class="fas fa-door-open"></i></div>
+            <h3 id="roomsCount">--</h3>
+            <p>الغرف</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <!-- ═══ بطاقة سجل العمليات — مفعّلة بعدّاد اليوم ═══ -->
+        <a href="admin-audit.html" class="card">
+            <div class="card-icon audit"><i class="fas fa-clipboard-list"></i></div>
+            <h3 id="auditCount">--</h3>
+            <p>سجل العمليات اليوم</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <!-- ═══ بطاقة صيانة النظام — أيقونة (بدون عدّاد) ═══ -->
+        <a href="admin-maintenance.html" class="card">
+            <div class="card-icon maintenance"><i class="fas fa-tools"></i></div>
+            <h3><i class="fas fa-cog" style="font-size:2rem;color:var(--accent);"></i></h3>
+            <p>صيانة النظام</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <!-- ═══ بطاقة مراقبة النظام — أيقونة (بدون عدّاد) ═══ -->
+        <a href="admin-monitoring.html" class="card">
+            <div class="card-icon monitoring"><i class="fas fa-heartbeat"></i></div>
+            <h3><i class="fas fa-chart-line" style="font-size:2rem;color:#bf616a;"></i></h3>
+            <p>مراقبة النظام</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+    </div>
+</main>
+
+</body>
+</html>

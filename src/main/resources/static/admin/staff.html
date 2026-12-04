@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الموظفين | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="staff.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="staff.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <button class="nav-item" onclick="window.location.href='admin.html'"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" onclick="window.location.href='users.html'"><i class="fas fa-users"></i><span>المستخدمين</span></button>
+        <button class="nav-item active"><i class="fas fa-user-md"></i><span>الموظفين</span></button>
+        <button class="nav-item" onclick="window.location.href='doctors.html'"><i class="fas fa-user-doctor"></i><span>الأطباء</span></button>
+        <button class="nav-item" onclick="window.location.href='rooms.html'"><i class="fas fa-door-open"></i><span>الغرف</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-audit.html'"><i class="fas fa-clipboard-list"></i><span>سجل العمليات</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-maintenance.html'"><i class="fas fa-tools"></i><span>صيانة النظام</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-monitoring.html'"><i class="fas fa-heartbeat"></i><span>مراقبة النظام</span></button></nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='admin.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1>إدارة الموظفين</h1>
+        </div>
+        <div class="top-bar-actions">
+            <button class="btn-primary" id="addBtn"><i class="fas fa-plus"></i> إضافة موظف</button>
+        </div>
+    </div>
+
+    <!-- ═══ Search Panel ═══ -->
+    <div class="search-panel">
+
+        <!-- البحث الأساسي -->
+        <div class="search-grid">
+            <div class="search-field">
+                <label><i class="fas fa-hashtag"></i> رقم الموظف</label>
+                <input type="number" id="searchId" placeholder="ID">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-user"></i> الاسم</label>
+                <input type="text" id="searchName" placeholder="بحث بالاسم">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-phone"></i> الهاتف</label>
+                <input type="text" id="searchPhone" placeholder="بحث بالهاتف">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-id-card"></i> الرقم القومي</label>
+                <input type="text" id="searchNationalId" placeholder="بحث بالرقم القومي">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-user-tie"></i> نوع الموظف</label>
+                <select id="searchStaffType">
+                    <option value="">الكل</option>
+                    <optgroup label="— إداري —">
+                        <option value="ADMIN">اداري</option>
+                        <option value="ACCOUNTANT">محاسب</option>
+                        <option value="RECEPTIONIST">استقبال</option>
+                        <option value="STOREKEEPER">أمين مخزن</option>
+                    </optgroup>
+                    <optgroup label="— طاقم العمليات —">
+                        <option value="OPERATIONS_NURSE">ممرض عمليات</option>
+                        <option value="OPERATIONS_CLEANER">عامل عمليات</option>
+                        <option value="ANESTHESIA_TECH">فني تخدير</option>
+                    </optgroup>
+                    <optgroup label="— طاقم الإفاقة —">
+                        <option value="WARD_NURSE">ممرض داخلي</option>
+                        <option value="WARD_CLEANER">عامل داخلي</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-toggle-on"></i> الحالة</label>
+                <select id="searchStatus">
+                    <option value="">الكل</option>
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- البحث المتقدم (مخفي افتراضياً) -->
+        <div class="advanced-section" id="advancedSection">
+            <div class="search-grid">
+                <div class="search-field">
+                    <label><i class="fas fa-graduation-cap"></i> المؤهل</label>
+                    <select id="searchQualification">
+                        <option value="">الكل</option>
+                        <option value="BELOW_SECONDARY">أقل من ثانوية</option>
+                        <option value="SECONDARY">ثانوية عامة</option>
+                        <option value="DIPLOMA">دبلوم</option>
+                        <option value="BACHELOR">بكالوريوس</option>
+                        <option value="MASTER">ماجستير</option>
+                        <option value="DOCTORATE">دكتوراه</option>
+                        <option value="OTHER">أخرى</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-birthday-cake"></i> العمر من</label>
+                    <input type="number" id="searchFromAge" placeholder="مثال: 25" min="18" max="100">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-birthday-cake"></i> العمر إلى</label>
+                    <input type="number" id="searchToAge" placeholder="مثال: 50" min="18" max="100">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-id-badge"></i> رقم النقابة / الترخيص</label>
+                    <input type="text" id="searchSyndicate" placeholder="بحث">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-user-shield"></i> اسم جهة الطوارئ</label>
+                    <input type="text" id="searchEmergencyName" placeholder="بحث بالاسم">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-phone-volume"></i> رقم الطوارئ</label>
+                    <input type="text" id="searchEmergencyPhone" placeholder="بحث بالرقم">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-calendar-check"></i> تاريخ التعيين من</label>
+                    <input type="date" id="searchHireDateFrom">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-calendar-check"></i> تاريخ التعيين إلى</label>
+                    <input type="date" id="searchHireDateTo">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-calendar-times"></i> انتهاء الترخيص من</label>
+                    <input type="date" id="searchLicenseFrom">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-calendar-times"></i> انتهاء الترخيص إلى</label>
+                    <input type="date" id="searchLicenseTo">
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer: Advanced Toggle + Actions -->
+        <div class="search-footer">
+            <button class="btn-advanced-toggle" id="advancedToggle" type="button">
+                <i class="fas fa-sliders-h"></i>
+                <span>بحث متقدم</span>
+                <span class="advanced-count" id="advancedCount">0</span>
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="search-actions">
+                <button class="btn-search" id="searchBtn"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" id="resetBtn"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الرقم القومي</th>
+                <th>نوع الموظف</th>
+                <th>المؤهل</th>
+                <th>العمر</th>
+                <th>طوارئ</th>
+                <th><i class="fas fa-sun" style="color:#d4a94b;"></i> صباحي</th>
+                <th><i class="fas fa-cloud-sun" style="color:#81a1c1;"></i> وسطي</th>
+                <th><i class="fas fa-moon" style="color:#b48ead;"></i> مسائي</th>
+                <th>نشط</th>
+                <th>الإجراءات</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody">
+            <tr><td colspan="13" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-user-md"></i>
+            <h2 id="modalTitle">إضافة موظف</h2>
+        </div>
+        <form class="modal-form" id="modalForm">
+
+            <div class="form-section-title">
+                <i class="fas fa-id-card"></i>
+                <span>البيانات الأساسية</span>
+            </div>
+
+            <div class="form-field"><label>الاسم الكامل</label><input type="text" id="nameInput" required></div>
+            <div class="form-field"><label>الهاتف</label><input type="text" id="phoneInput" maxlength="11" required></div>
+            <div class="form-field"><label>الرقم القومي</label><input type="text" id="nationalIdInput" maxlength="14" required></div>
+            <div class="form-field full-width"><label>العنوان</label><input type="text" id="addressInput"></div>
+            <div class="form-field"><label>تاريخ الميلاد</label><input type="date" id="dobInput" required></div>
+            <div class="form-field">
+                <label>النوع</label>
+                <select id="genderInput">
+                    <option value="Male">ذكر</option>
+                    <option value="Female">أنثى</option>
+                </select>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-briefcase"></i>
+                <span>البيانات الوظيفية</span>
+            </div>
+
+            <div class="form-field full-width">
+                <label>نوع الموظف</label>
+                <select id="staffTypeSelect" required>
+                    <option value="">اختر النوع</option>
+                    <optgroup label="— إداري —">
+                        <option value="ADMIN">اداري</option>
+                        <option value="ACCOUNTANT">محاسب</option>
+                        <option value="RECEPTIONIST">استقبال</option>
+                        <option value="STOREKEEPER">أمين مخزن</option>
+                    </optgroup>
+                    <optgroup label="— طاقم العمليات —">
+                        <option value="OPERATIONS_NURSE">ممرض عمليات</option>
+                        <option value="OPERATIONS_CLEANER">عامل عمليات</option>
+                        <option value="ANESTHESIA_TECH">فني تخدير</option>
+                    </optgroup>
+                    <optgroup label="— طاقم الإفاقة —">
+                        <option value="WARD_NURSE">ممرض داخلي</option>
+                        <option value="WARD_CLEANER">عامل داخلي</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>المؤهل <span class="optional">(اختياري)</span></label>
+                <select id="qualificationInput">
+                    <option value="">— بدون —</option>
+                    <option value="BELOW_SECONDARY">أقل من ثانوية</option>
+                    <option value="SECONDARY">ثانوية عامة</option>
+                    <option value="DIPLOMA">دبلوم</option>
+                    <option value="BACHELOR">بكالوريوس</option>
+                    <option value="MASTER">ماجستير</option>
+                    <option value="DOCTORATE">دكتوراه</option>
+                    <option value="OTHER">أخرى</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>تاريخ التعيين <span class="optional">(اختياري)</span></label>
+                <input type="date" id="hireDateInput">
+            </div>
+
+            <div class="form-field">
+                <label>رقم النقابة / الترخيص <span class="optional">(اختياري)</span></label>
+                <input type="text" id="syndicateInput" maxlength="50" placeholder="مثال: 12345">
+            </div>
+
+            <div class="form-field">
+                <label>تاريخ انتهاء الترخيص <span class="optional">(اختياري)</span></label>
+                <input type="date" id="licenseExpiryInput">
+            </div>
+
+            <div class="form-field">
+                <label>نشط</label>
+                <select id="isActiveInput">
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-phone-alt"></i>
+                <span>جهة الطوارئ</span>
+                <span class="hint">(يُنصح بإدخالها)</span>
+            </div>
+
+            <div class="form-field">
+                <label>اسم جهة الطوارئ</label>
+                <input type="text" id="emergencyNameInput" maxlength="100" placeholder="مثال: الزوج/الزوجة">
+            </div>
+            <div class="form-field">
+                <label>رقم الطوارئ</label>
+                <input type="text" id="emergencyPhoneInput" maxlength="11" placeholder="01xxxxxxxxx">
+            </div>
+
+            <div class="salary-section">
+                <div class="salary-section-title">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>رواتب الشيفتات</span>
+                    <span class="salary-section-hint">(بالجنيه المصري)</span>
+                </div>
+                <div class="salary-inputs">
+                    <div class="salary-input-wrapper morning">
+                        <label><i class="fas fa-sun"></i> صباحي</label>
+                        <input type="number" id="salaryMorning" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="salary-input-wrapper mid">
+                        <label><i class="fas fa-cloud-sun"></i> وسطي</label>
+                        <input type="number" id="salaryMid" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                    <div class="salary-input-wrapper night">
+                        <label><i class="fas fa-moon"></i> مسائي</label>
+                        <input type="number" id="salaryNight" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="salary-effective">
+                    <label><i class="fas fa-calendar-alt"></i> ساري من تاريخ</label>
+                    <input type="date" id="salaryEffectiveDate">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> حفظ</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

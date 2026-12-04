@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الغرف | الاستقبال</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="receptionist-rooms.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="receptionist-rooms.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+        <p>لوحة تحكم الاستقبال</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="receptionist.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="surgeries.html"><i class="fas fa-procedures"></i><span>العمليات</span></a>
+        <a class="nav-item" href="patients.html"><i class="fas fa-user-injured"></i><span>المرضى</span></a>
+        <a class="nav-item active" href="receptionist-rooms.html"><i class="fas fa-door-open"></i><span>الغرف</span></a>
+        <a class="nav-item" href="receptionist-doctors.html"><i class="fas fa-user-doctor"></i><span>الأطباء</span></a>
+        <a class="nav-item" href="receptionist-staff.html"><i class="fas fa-user-md"></i><span>الموظفين</span></a>
+        <a class="nav-item" href="receptionist-invoices.html"><i class="fas fa-file-invoice-dollar"></i><span>الفواتير</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-door-open"></i> الغرف <span class="badge-count" id="totalCount">0</span></h1>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon total"><i class="fas fa-door-open"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statTotal">0</span>
+                <span class="stat-label">إجمالي الغرف</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon available"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statAvailable">0</span>
+                <span class="stat-label">متاحة</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon occupied"><i class="fas fa-user"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statOccupied">0</span>
+                <span class="stat-label">مشغولة</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon preparing"><i class="fas fa-broom"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statPreparing">0</span>
+                <span class="stat-label">قيد التجهيز</span>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon maintenance"><i class="fas fa-tools"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="statMaintenance">0</span>
+                <span class="stat-label">تحت الصيانة</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-field">
+            <label>رقم الغرفة</label>
+            <input type="text" id="filterNumber" placeholder="بحث برقم الغرفة">
+        </div>
+        <div class="filter-field">
+            <label>الفئة</label>
+            <select id="filterClass">
+                <option value="">الكل</option>
+                <option value="OPERATION">عمليات</option>
+                <option value="INTERNAL_STANDARD">داخلي عادية</option>
+                <option value="INTERNAL_VIP">داخلي VIP</option>
+            </select>
+        </div>
+        <div class="filter-field">
+            <label>الحالة</label>
+            <select id="filterStatus">
+                <option value="">الكل</option>
+                <option value="Available">متاحة</option>
+                <option value="Occupied">مشغولة</option>
+                <option value="Preparing">قيد التجهيز</option>
+                <option value="Maintenance">تحت الصيانة</option>
+            </select>
+        </div>
+        <button class="btn-reset" id="resetBtn"><i class="fas fa-redo"></i> إعادة</button>
+    </div>
+
+    <div class="rooms-grid" id="roomsGrid">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+    </div>
+</main>
+
+<!-- Status Modal -->
+<div class="modal-overlay" id="statusModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="statusModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-exchange-alt"></i>
+            <h2>تغيير حالة الغرفة</h2>
+            <p id="statusModalRoomInfo">—</p>
+        </div>
+        <div class="status-options" id="statusOptions">
+            <button class="status-option available" data-status="Available">
+                <i class="fas fa-check-circle"></i>
+                <span>متاحة</span>
+            </button>
+            <button class="status-option occupied" data-status="Occupied">
+                <i class="fas fa-user"></i>
+                <span>مشغولة</span>
+            </button>
+            <button class="status-option preparing" data-status="Preparing">
+                <i class="fas fa-broom"></i>
+                <span>قيد التجهيز</span>
+            </button>
+            <button class="status-option maintenance" data-status="Maintenance">
+                <i class="fas fa-tools"></i>
+                <span>تحت الصيانة</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الأصناف | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="items.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="items.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item active"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='storekeeper.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1><i class="fas fa-cubes"></i> الأصناف <span class="count-badge" id="totalCount">0</span></h1>
+        </div>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-field">
+            <label>البحث بالاسم</label>
+            <input type="text" id="searchName" placeholder="اكتب اسم الصنف...">
+        </div>
+        <div class="filter-field">
+            <label>الفئة</label>
+            <select id="filterCategory"><option value="">كل الفئات</option></select>
+        </div>
+        <div class="filter-field">
+            <label>الحالة</label>
+            <select id="filterStatus">
+                <option value="true">نشط</option>
+                <option value="false">موقوف</option>
+                <option value="">الكل</option>
+            </select>
+        </div>
+        <!-- ✨ فلتر حالة المخزون الجديد -->
+        <div class="filter-field">
+            <label>حالة المخزون</label>
+            <select id="filterStock">
+                <option value="">الكل</option>
+                <option value="available">متوفر (Full)</option>
+                <option value="low">مخزون منخفض</option>
+                <option value="out">خلص (منتهي)</option>
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn-primary" onclick="loadItems()"><i class="fas fa-search"></i> بحث</button>
+            <button class="btn-outline" onclick="resetFilters()"><i class="fas fa-redo"></i></button>
+        </div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-chip"><i class="fas fa-cubes" style="color:var(--accent);"></i> الإجمالي: <strong id="statTotal">0</strong></div>
+        <div class="stat-chip"><i class="fas fa-check-circle" style="color:var(--success);"></i> متوفر: <strong id="statAvailable">0</strong></div>
+        <div class="stat-chip"><i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> مخزون منخفض: <strong id="statLow">0</strong></div>
+        <div class="stat-chip"><i class="fas fa-times-circle" style="color:var(--text-muted);"></i> خلص: <strong id="statOut">0</strong></div>
+    </div>
+
+    <div class="items-grid" id="itemsGrid">
+        <div class="skeleton-card"><div class="skeleton-line" style="width:60%;"></div><div class="skeleton-line" style="width:80%;"></div><div class="skeleton-line" style="width:40%;"></div></div>
+        <div class="skeleton-card"><div class="skeleton-line" style="width:60%;"></div><div class="skeleton-line" style="width:80%;"></div><div class="skeleton-line" style="width:40%;"></div></div>
+        <div class="skeleton-card"><div class="skeleton-line" style="width:60%;"></div><div class="skeleton-line" style="width:80%;"></div><div class="skeleton-line" style="width:40%;"></div></div>
+    </div>
+</main>
+
+</body>
+</html>

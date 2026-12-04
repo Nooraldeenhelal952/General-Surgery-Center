@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المستخدمين | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+
+    <link rel="stylesheet" href="../shared/app.css">
+
+    <!-- ✅ التعديل هنا: users.css بدل staff.css -->
+    <link rel="stylesheet" href="users.css">
+
+    <link rel="stylesheet" href="../shared/app-effects.css">
+
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+
+    <!-- ✅ التعديل هنا: users.js بدل staff.js -->
+    <script src="users.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <button class="nav-item" onclick="window.location.href='admin.html'"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item active"><i class="fas fa-users"></i><span>المستخدمين</span></button>
+        <button class="nav-item" onclick="window.location.href='staff.html'"><i class="fas fa-user-md"></i><span>الموظفين</span></button>
+        <button class="nav-item" onclick="window.location.href='doctors.html'"><i class="fas fa-user-doctor"></i><span>الأطباء</span></button>
+        <button class="nav-item" onclick="window.location.href='rooms.html'"><i class="fas fa-door-open"></i><span>الغرف</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-audit.html'"><i class="fas fa-clipboard-list"></i><span>سجل العمليات</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-maintenance.html'"><i class="fas fa-tools"></i><span>صيانة النظام</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-monitoring.html'"><i class="fas fa-heartbeat"></i><span>مراقبة النظام</span></button></nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='admin.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1>المستخدمين</h1>
+        </div>
+        <div class="top-bar-actions">
+            <button class="btn-primary" id="addBtn"><i class="fas fa-plus"></i> إضافة مستخدم</button>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-panel">
+        <div class="search-field"><label>رقم المستخدم</label><input type="number" id="searchId" placeholder="ID"></div>
+        <div class="search-field"><label>اسم المستخدم</label><input type="text" id="searchUsername" placeholder="بحث بالاسم"></div>
+        <div class="search-field">
+            <label>الدور</label>
+            <select id="searchRole">
+                <option value="">الكل</option>
+                <option value="ADMIN">مدير</option>
+                <option value="ACCOUNTANT">محاسب</option>
+                <option value="RECEPTIONIST">موظف استقبال</option>
+                <option value="STOREKEEPER">أمين مخزن</option>
+            </select>
+        </div>
+        <div class="search-field">
+            <label>الحالة</label>
+            <select id="searchStatus">
+                <option value="">الكل</option>
+                <option value="true">نشط</option>
+                <option value="false">غير نشط</option>
+            </select>
+        </div>
+        <div class="search-actions">
+            <button class="btn-search" id="searchBtn"><i class="fas fa-search"></i> بحث</button>
+            <button class="btn-reset" id="resetBtn"><i class="fas fa-redo"></i> إعادة</button>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>اسم المستخدم</th>
+                <th>رقم الموظف</th>
+                <th>الدور</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody">
+            <tr><td colspan="6" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-user"></i>
+            <h2 id="modalTitle">إضافة مستخدم</h2>
+        </div>
+        <form class="modal-form" id="modalForm">
+            <input type="text" id="usernameInput" placeholder="اسم المستخدم" required>
+            <input type="password" id="passwordInput" placeholder="كلمة المرور (اتركها فارغة للتعديل)">
+            <input type="number" id="staffIdInput" placeholder="رقم الموظف" required>
+            <div class="staff-type-display">
+                <span class="label">نوع الموظف:</span>
+                <span class="value" id="staffTypeDisplay">—</span>
+            </div>
+            <input type="hidden" id="roleInput" value="">
+            <select id="isActiveInput">
+                <option value="true">نشط</option>
+                <option value="false">غير نشط</option>
+            </select>
+            <button type="submit" class="btn-save" id="submitBtn">
+                <i class="fas fa-save"></i> حفظ
+            </button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

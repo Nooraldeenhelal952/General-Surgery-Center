@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>المرضى | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="patients.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="patients.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+        <p>لوحة تحكم الاستقبال</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="receptionist.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="surgeries.html"><i class="fas fa-procedures"></i><span>العمليات</span></a>
+        <a class="nav-item active" href="patients.html"><i class="fas fa-user-injured"></i><span>المرضى</span></a>
+        <a class="nav-item" href="receptionist-rooms.html"><i class="fas fa-door-open"></i><span>الغرف</span></a>
+        <a class="nav-item" href="receptionist-doctors.html"><i class="fas fa-user-doctor"></i><span>الأطباء</span></a>
+        <a class="nav-item" href="receptionist-staff.html"><i class="fas fa-user-md"></i><span>الموظفين</span></a>
+        <a class="nav-item" href="receptionist-invoices.html"><i class="fas fa-file-invoice-dollar"></i><span>الفواتير</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1>
+    <i class="fas fa-user-injured"></i> إدارة المرضى
+    <span class="total-count-badge" id="totalPatientsBadge" title="إجمالي المرضى">
+        <i class="fas fa-users"></i>
+        <span id="totalPatientsCount">0</span>
+    </span>
+</h1>        <div class="top-bar-actions">
+            <button class="btn-primary" id="addBtn"><i class="fas fa-plus"></i> إضافة مريض</button>
+        </div>
+    </div>
+
+    <!-- ═══ Search Panel ═══ -->
+    <div class="search-panel">
+
+        <!-- البحث الأساسي -->
+        <div class="search-grid">
+            <div class="search-field">
+                <label><i class="fas fa-hashtag"></i> رقم المريض</label>
+                <input type="number" id="searchPatientId" placeholder="ID">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-user"></i> الاسم</label>
+                <input type="text" id="searchName" placeholder="بحث بالاسم">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-phone"></i> الهاتف</label>
+                <input type="text" id="searchPhone" placeholder="بحث بالهاتف">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-id-card"></i> الرقم القومي</label>
+                <input type="text" id="searchNationalId" placeholder="14 رقم">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-calendar"></i> تاريخ الميلاد</label>
+                <input type="date" id="searchDob">
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-venus-mars"></i> النوع</label>
+                <select id="searchGender">
+                    <option value="">الكل</option>
+                    <option value="Male">ذكر</option>
+                    <option value="Female">أنثى</option>
+                </select>
+            </div>
+            <div class="search-field">
+                <label><i class="fas fa-toggle-on"></i> الحالة</label>
+                <select id="searchStatus">
+                    <option value="">الكل</option>
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- البحث المتقدم (مخفي افتراضياً) -->
+        <div class="advanced-section" id="advancedSection">
+            <div class="search-grid">
+                <div class="search-field">
+                    <label><i class="fas fa-tint"></i> فصيلة الدم</label>
+                    <select id="searchBloodType">
+                        <option value="">الكل</option>
+                        <option value="A_POSITIVE">A+</option>
+                        <option value="A_NEGATIVE">A-</option>
+                        <option value="B_POSITIVE">B+</option>
+                        <option value="B_NEGATIVE">B-</option>
+                        <option value="AB_POSITIVE">AB+</option>
+                        <option value="AB_NEGATIVE">AB-</option>
+                        <option value="O_POSITIVE">O+</option>
+                        <option value="O_NEGATIVE">O-</option>
+                        <option value="UNKNOWN">غير معروف</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-heart"></i> الحالة الاجتماعية</label>
+                    <select id="searchMaritalStatus">
+                        <option value="">الكل</option>
+                        <option value="SINGLE">أعزب</option>
+                        <option value="MARRIED">متزوج</option>
+                        <option value="DIVORCED">مطلق</option>
+                        <option value="WIDOWED">أرمل</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-briefcase"></i> المهنة</label>
+                    <input type="text" id="searchOccupation" placeholder="بحث بالمهنة">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-birthday-cake"></i> العمر من</label>
+                    <input type="number" id="searchFromAge" placeholder="مثال: 20" min="0" max="120">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-birthday-cake"></i> العمر إلى</label>
+                    <input type="number" id="searchToAge" placeholder="مثال: 60" min="0" max="120">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-exclamation-triangle"></i> حساسية</label>
+                    <input type="text" id="searchAllergy" placeholder="مثال: بنسلين">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-notes-medical"></i> مرض مزمن</label>
+                    <input type="text" id="searchChronicDisease" placeholder="مثال: سكر">
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-user-shield"></i> ولي الأمر</label>
+                    <input type="text" id="searchGuardianName" placeholder="بحث بالاسم">
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer: Advanced Toggle + Actions -->
+        <div class="search-footer">
+            <button class="btn-advanced-toggle" id="advancedToggle" type="button">
+                <i class="fas fa-sliders-h"></i>
+                <span>بحث متقدم</span>
+                <span class="advanced-count" id="advancedCount">0</span>
+                <i class="fas fa-chevron-down chevron"></i>
+            </button>
+            <div class="search-actions">
+                <button class="btn-search" id="searchBtn"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" id="resetBtn"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الرقم القومي</th>
+                <th>فصيلة الدم</th>
+                <th>العمر</th>
+                <th>النوع</th>
+                <th>المهنة</th>
+                <th>حساسية</th>
+                <th>أمراض مزمنة</th>
+                <th>طوارئ</th>
+                <th>نشط</th>
+                <th>الإجراءات</th>
+            </tr>
+            </thead>
+            <tbody id="tableBody">
+            <tr><td colspan="13" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ═══ Pagination Bar ═══ -->
+    <div class="pagination-bar" id="paginationBar">
+        <div class="pagination-info">
+            عرض <strong id="pFrom">0</strong>–<strong id="pTo">0</strong>
+            من <strong id="pTotal">0</strong> مريض
+        </div>
+        <div class="pagination-controls">
+            <button class="btn-page" id="firstPage" title="الأولى"><i class="fas fa-angle-double-right"></i></button>
+            <button class="btn-page" id="prevPage" title="السابقة"><i class="fas fa-angle-right"></i></button>
+            <span id="pageNumbers" style="display:flex;gap:0.25rem;"></span>
+            <button class="btn-page" id="nextPage" title="التالية"><i class="fas fa-angle-left"></i></button>
+            <button class="btn-page" id="lastPage" title="الأخيرة"><i class="fas fa-angle-double-left"></i></button>
+        </div>
+        <div class="page-size-selector">
+            <label>لكل صفحة:</label>
+            <select id="pageSizeSelect">
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="200">200</option>
+            </select>
+        </div>
+    </div>
+</main>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-user-injured"></i>
+            <h2 id="modalTitle">إضافة مريض</h2>
+        </div>
+        <form class="modal-form" id="modalForm">
+
+            <div class="form-section-title">
+                <i class="fas fa-id-card"></i>
+                <span>البيانات الأساسية</span>
+            </div>
+
+            <div class="form-field full-width">
+                <label>الاسم الكامل</label>
+                <input type="text" id="nameInput" required>
+            </div>
+            <div class="form-field">
+                <label>الهاتف</label>
+                <input type="text" id="phoneInput" maxlength="11" placeholder="01xxxxxxxxx" required>
+            </div>
+            <div class="form-field">
+                <label>الرقم القومي</label>
+                <input type="text" id="nationalIdInput" maxlength="14" placeholder="14 رقم" required>
+            </div>
+            <div class="form-field full-width">
+                <label>العنوان</label>
+                <input type="text" id="addressInput">
+            </div>
+            <div class="form-field">
+                <label>تاريخ الميلاد</label>
+                <input type="date" id="dobInput" required>
+            </div>
+            <div class="form-field">
+                <label>النوع</label>
+                <select id="genderInput" required>
+                    <option value="Male">ذكر</option>
+                    <option value="Female">أنثى</option>
+                </select>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-heartbeat"></i>
+                <span>البيانات الطبية</span>
+                <span class="hint">(اختيارية)</span>
+            </div>
+
+            <div class="form-field">
+                <label>فصيلة الدم <span class="optional">(اختياري)</span></label>
+                <select id="bloodTypeInput">
+                    <option value="">— بدون —</option>
+                    <option value="A_POSITIVE">A+</option>
+                    <option value="A_NEGATIVE">A-</option>
+                    <option value="B_POSITIVE">B+</option>
+                    <option value="B_NEGATIVE">B-</option>
+                    <option value="AB_POSITIVE">AB+</option>
+                    <option value="AB_NEGATIVE">AB-</option>
+                    <option value="O_POSITIVE">O+</option>
+                    <option value="O_NEGATIVE">O-</option>
+                    <option value="UNKNOWN">غير معروف</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>الحالة الاجتماعية <span class="optional">(اختياري)</span></label>
+                <select id="maritalStatusInput">
+                    <option value="">— بدون —</option>
+                    <option value="SINGLE">أعزب</option>
+                    <option value="MARRIED">متزوج</option>
+                    <option value="DIVORCED">مطلق</option>
+                    <option value="WIDOWED">أرمل</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>المهنة <span class="optional">(اختياري)</span></label>
+                <input type="text" id="occupationInput" maxlength="100" placeholder="مثال: مهندس">
+            </div>
+
+            <div class="form-field">
+                <label>الحالة</label>
+                <select id="isActiveInput">
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+
+            <div class="form-field full-width">
+                <label>الحساسية <span class="optional">(اختياري)</span></label>
+                <div class="list-input-wrapper">
+                    <div class="list-input-row">
+                        <input type="text" id="allergyInput" placeholder="مثال: بنسلين، لاتكس" maxlength="100">
+                        <button type="button" id="addAllergyBtn"><i class="fas fa-plus"></i> إضافة</button>
+                    </div>
+                    <div class="list-items" id="allergiesContainer"></div>
+                </div>
+            </div>
+
+            <div class="form-field full-width">
+                <label>الأمراض المزمنة <span class="optional">(اختياري)</span></label>
+                <div class="list-input-wrapper">
+                    <div class="list-input-row">
+                        <input type="text" id="chronicDiseaseInput" placeholder="مثال: سكر، ضغط" maxlength="100">
+                        <button type="button" id="addChronicBtn"><i class="fas fa-plus"></i> إضافة</button>
+                    </div>
+                    <div class="list-items" id="chronicDiseasesContainer"></div>
+                </div>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-user-shield"></i>
+                <span>ولي الأمر</span>
+                <span class="hint">(للأطفال أو الحالات الخاصة)</span>
+            </div>
+
+            <div class="form-field">
+                <label>اسم ولي الأمر</label>
+                <input type="text" id="guardianNameInput" maxlength="100" placeholder="مثال: والد المريض">
+            </div>
+            <div class="form-field">
+                <label>رقم ولي الأمر</label>
+                <input type="text" id="guardianPhoneInput" maxlength="11" placeholder="01xxxxxxxxx">
+            </div>
+            <div class="form-field">
+                <label>صلة القرابة</label>
+                <input type="text" id="guardianRelationInput" maxlength="50" placeholder="مثال: الأب">
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-phone-volume"></i>
+                <span>جهات اتصال الطوارئ</span>
+            </div>
+
+            <div class="form-field full-width">
+                <div id="emergencyContainer"></div>
+                <button type="button" class="btn-add-emergency" id="addEmergencyBtn">
+                    <i class="fas fa-plus"></i> إضافة جهة اتصال
+                </button>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-sticky-note"></i>
+                <span>ملاحظات</span>
+            </div>
+
+            <div class="form-field full-width">
+                <label>ملاحظات إدارية <span class="optional">(اختياري)</span></label>
+                <input type="text" id="notesInput" maxlength="500" placeholder="أي ملاحظات إضافية...">
+            </div>
+
+            <button type="submit" class="btn-save" id="saveBtn">
+                <i class="fas fa-save"></i> حفظ
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="viewModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-user-circle"></i>
+            <h2>تفاصيل المريض</h2>
+        </div>
+        <div id="viewContent"></div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الوارد | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="imports.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="imports.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item active"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="waste.html" class="nav-item"><i class="fas fa-dumpster-fire"></i><span>الهالك</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1>الوارد</h1>
+        <div class="top-bar-actions">
+            <button class="btn-primary-sm" onclick="openNewInvoiceModal()">
+                <i class="fas fa-plus-circle"></i> فاتورة جديدة
+            </button>
+            <button class="btn-outline-sm" onclick="openPriceSettingsModal()" title="إعدادات التمييز">
+                <i class="fas fa-sliders-h"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="search-bar">
+        <div class="search-group"><label>المورد</label><input type="text" id="searchSupplier" placeholder="اسم المورد..."></div>
+        <div class="search-group"><label>رقم الفاتورة</label><input type="text" id="searchInvoiceNumber" placeholder="رقم الفاتورة..."></div>
+        <div class="search-group"><label>المستخدم</label><input type="text" id="searchCreatedBy" placeholder="اسم المستخدم..."></div>
+        <div class="search-group"><label>من تاريخ</label><input type="date" id="searchFromDate"></div>
+        <div class="search-group"><label>إلى تاريخ</label><input type="date" id="searchToDate"></div>
+        <div class="search-group" style="min-width:80px;">
+            <label>الحالة</label>
+            <select id="searchDeleted">
+                <option value="">الكل</option>
+                <option value="false">نشط</option>
+                <option value="true">ملغى</option>
+            </select>
+        </div>
+        <div class="search-actions">
+            <button class="btn-primary-sm" onclick="searchInvoices(0)"><i class="fas fa-search"></i> بحث</button>
+            <button class="btn-outline-sm" onclick="resetSearch()"><i class="fas fa-redo"></i> إعادة</button>
+        </div>
+    </div>
+
+    <div class="invoices-table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th><th>التاريخ</th><th>المورد</th><th>رقم فاتورة المورد</th>
+                <th>الإجمالي</th><th>بواسطة</th><th>الحالة</th><th>إجراء</th>
+            </tr>
+            </thead>
+            <tbody id="invoicesBody">
+            <tr><td colspan="8" class="empty-row">جاري التحميل...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-container" id="invoicesPagination"></div>
+</main>
+
+<!-- View Modal -->
+<div class="view-modal-overlay" id="viewModal">
+    <div class="view-modal">
+        <button class="modal-close" onclick="closeViewModal()"><i class="fas fa-times"></i></button>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;">
+            <i class="fas fa-file-invoice" style="font-size:2rem;color:var(--accent);"></i>
+            <h2 style="color:var(--text-primary);font-size:1.4rem;font-weight:700;">تفاصيل الفاتورة</h2>
+        </div>
+        <div id="viewInvoiceContent">
+            <div class="invoice-details">
+                <div class="row"><span class="label">رقم الفاتورة:</span><span class="value" id="viewId">-</span></div>
+                <div class="row"><span class="label">التاريخ:</span><span class="value" id="viewDate">-</span></div>
+                <div class="row"><span class="label">المورد:</span><span class="value" id="viewSupplier">-</span></div>
+                <div class="row"><span class="label">رقم فاتورة المورد:</span><span class="value" id="viewSupplierInvoice">-</span></div>
+                <div class="row"><span class="label">الحالة:</span><span class="value" id="viewStatus">-</span></div>
+                <div class="row"><span class="label">بواسطة:</span><span class="value" id="viewCreatedBy">-</span></div>
+                <hr style="border-color:var(--border);margin:0.5rem 0;">
+                <h4 style="color:var(--text-secondary);margin-bottom:0.5rem;">الأصناف</h4>
+                <div style="overflow-x:auto;">
+                    <table class="items-table" id="viewItemsTable">
+                        <thead>
+                        <tr><th>#</th><th>الصنف</th><th>رقم الدفعة</th><th>الكمية</th><th>سعر الشراء</th><th>أقل سعر بيع</th><th>الإجمالي</th></tr>
+                        </thead>
+                        <tbody id="viewItemsBody"></tbody>
+                    </table>
+                </div>
+                <div class="total-amount" id="viewTotal">الإجمالي: 0.00 ج.م</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Invoice Modal (Create / Edit) -->
+<div class="modal-overlay" id="invoiceModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeInvoiceModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-file-invoice"></i>
+            <h2 id="invoiceModalTitle">فاتورة شراء جديدة</h2>
+        </div>
+        <div class="invoice-header">
+            <div class="field"><label>تاريخ الفاتورة *</label><input type="date" id="purchaseDate"></div>
+            <div class="field"><label>المورد *</label><input type="text" id="supplier" placeholder="اسم المورد..."></div>
+            <div class="field"><label>رقم فاتورة المورد</label><input type="text" id="supplierInvoiceNumber" placeholder="رقم فاتورة المورد (اختياري)"></div>
+        </div>
+        <div class="items-toolbar">
+            <div class="search-item">
+                <input type="text" id="itemSearchInput" placeholder="ابحث عن صنف... (اكتب أول حرف)">
+                <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+                <button onclick="addItemFromSearch()"><i class="fas fa-plus"></i> إضافة</button>
+            </div>
+            <button class="btn-outline-sm btn-toolbar" onclick="addAllItems()" title="إضافة كل الأصناف النشطة">
+                <i class="fas fa-list"></i> <span class="btn-label">الكل</span>
+            </button>
+            <button class="btn-outline-sm btn-toolbar" onclick="openImportModal()" title="استيراد من فاتورة سابقة">
+                <i class="fas fa-copy"></i> <span class="btn-label">استيراد</span>
+            </button>
+            <button class="btn-outline-sm btn-toolbar" onclick="addOutOfStockItems()" title="إضافة الأصناف المنتهية (رصيد صفر)">
+                <i class="fas fa-exclamation-triangle"></i> <span class="btn-label">منتهية</span>
+            </button>
+            <button class="btn-outline-sm btn-toolbar" onclick="addLowStockItems()" title="إضافة الأصناف على وشك النفاد">
+                <i class="fas fa-battery-quarter"></i> <span class="btn-label">على وشك النفاد</span>
+            </button>
+            <button class="btn-outline-sm btn-toolbar" onclick="openPasteModal()" title="لصق من Excel">
+                <i class="fas fa-paste"></i> <span class="btn-label">لصق</span>
+            </button>
+            <button class="btn-outline-sm btn-toolbar" onclick="applyUnifiedBatch()" title="تطبيق رقم دفعة موحد">
+                <i class="fas fa-layer-group"></i> <span class="btn-label">دفعة موحدة</span>
+            </button>
+            <button class="btn-outline-sm btn-toolbar" onclick="clearFormRows()" title="مسح الكل">
+                <i class="fas fa-trash-alt"></i> <span class="btn-label">مسح</span>
+            </button>
+            <span style="flex:1;"></span>
+            <span style="font-size:0.75rem;color:var(--text-muted);white-space:nowrap;">عدد: <span id="formRowCount">0</span></span>
+        </div>
+        <div class="items-table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:30px;">#</th>
+                    <th style="min-width:120px;">الصنف *</th>
+                    <th style="min-width:150px;">رقم الدفعة *</th>
+                    <th style="min-width:80px;">الكمية *</th>
+                    <th style="min-width:100px;">سعر الشراء *</th>
+                    <th style="min-width:100px;">أقل سعر بيع *</th>
+                    <th style="min-width:80px;">الإجمالي</th>
+                    <th style="width:35px;"></th>
+                </tr>
+                </thead>
+                <tbody id="formItemsBody">
+                <tr><td colspan="8" class="empty-row">لا توجد أصناف. ابحث عن صنف وأضفه.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="invoice-footer">
+            <div>
+                <span class="total-label">إجمالي الفاتورة:</span>
+                <span class="total-value" id="formTotalAmount">0.00</span>
+                <span style="font-size:0.9rem;color:var(--text-muted);">ج.م</span>
+            </div>
+            <div class="footer-actions">
+                <button class="btn-outline-sm" onclick="closeInvoiceModal()"><i class="fas fa-times"></i> إلغاء</button>
+                <button class="btn-success-sm" onclick="saveModalInvoice()"><i class="fas fa-save"></i> حفظ الفاتورة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 📋 Import From Previous Invoice Modal -->
+<div class="modal-overlay" id="importInvoiceModal">
+    <div class="modal" style="max-width:720px;">
+        <button class="modal-close" onclick="closeImportModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-copy"></i>
+            <h2>استيراد من فاتورة سابقة</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+            <input type="text" id="importSearch" placeholder="ابحث باسم المورد..." class="import-search-input" oninput="debouncedLoadImportInvoices()">
+            <div class="import-list" id="importInvoiceList">
+                <div style="padding:1rem;text-align:center;color:var(--text-muted);">جاري التحميل...</div>
+            </div>
+            <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;">
+                <i class="fas fa-info-circle"></i> سيتم نسخ الأصناف والكميات والأسعار مع توليد <b>أرقام دفعات جديدة</b>. الأصناف المكررة في الفاتورة الحالية سيتم تجاهلها.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 📋 Paste From Excel Modal -->
+<div class="modal-overlay" id="pasteModal">
+    <div class="modal" style="max-width:600px;">
+        <button class="modal-close" onclick="closePasteModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-paste"></i>
+            <h2>لصق من Excel</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+            <div class="paste-hint">
+                <b>انسخ الأعمدة من Excel والصقها هنا (Ctrl+V)</b><br>
+                • <b>للتعبئة</b> (عندك صفوف موجودة): أعمدة = <code>الكمية | سعر الشراء | أقل سعر بيع</code><br>
+                • <b>للإضافة</b> (بدون صفوف): أعمدة = <code>اسم الصنف | الكمية | سعر الشراء | أقل سعر بيع</code><br>
+                • يدعم الدفعة كعمود اختياري بعد اسم الصنف
+            </div>
+            <textarea id="pasteTextarea" class="paste-textarea" placeholder="الصق البيانات هنا...&#10;مثال:&#10;100&#9;45.5&#9;60&#10;200&#9;12&#9;15"></textarea>
+            <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+                <button class="btn-outline-sm" onclick="closePasteModal()">إلغاء</button>
+                <button class="btn-success-sm" onclick="applyPaste()"><i class="fas fa-check"></i> تطبيق</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ⚙️ Settings Modal -->
+<div class="modal-overlay" id="priceSettingsModal">
+    <div class="modal" style="max-width:580px;">
+        <button class="modal-close" onclick="closePriceSettingsModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-sliders-h"></i>
+            <h2>إعدادات التمييز</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1.2rem;">
+
+            <h4 class="settings-section-title">💵 تمييز السعر المطلق</h4>
+            <div class="settings-field">
+                <label>🟠 حد تحذير السعر (برتقالي)</label>
+                <input type="number" id="priceWarnInput" min="0" step="100" placeholder="1000">
+                <span class="settings-hint">السعر اللي أعلى من الرقم ده ياخد إطار برتقالي</span>
+            </div>
+            <div class="settings-field">
+                <label>🔴 حد إنذار السعر (أحمر)</label>
+                <input type="number" id="priceAlertInput" min="0" step="100" placeholder="5000">
+                <span class="settings-hint">السعر اللي أعلى من الرقم ده ياخد إطار أحمر نابض</span>
+            </div>
+
+            <h4 class="settings-section-title">📦 تمييز الكمية المطلقة</h4>
+            <div class="settings-field">
+                <label>🟠 حد تحذير الكمية</label>
+                <input type="number" id="qtyWarnInput" min="0" step="100" placeholder="1000">
+                <span class="settings-hint">الكمية اللي أعلى من الرقم ده تاخد إطار برتقالي</span>
+            </div>
+            <div class="settings-field">
+                <label>🔴 حد إنذار الكمية</label>
+                <input type="number" id="qtyAlertInput" min="0" step="1000" placeholder="10000">
+                <span class="settings-hint">الكمية اللي أعلى من الرقم ده تاخد إطار أحمر نابض</span>
+            </div>
+
+            <h4 class="settings-section-title">📊 مقارنة بآخر سعر شراء</h4>
+            <div class="settings-field">
+                <label>⚠️ نسبة التحذير (%)</label>
+                <input type="number" id="lastPriceWarnPctInput" min="1" max="9999" step="5" placeholder="50">
+                <span class="settings-hint">فرق أعلى من النسبة دي → تحذير برتقالي. الافتراضي: 50%</span>
+            </div>
+            <div class="settings-field">
+                <label>🔴 نسبة الإنذار (%)</label>
+                <input type="number" id="lastPriceAlertPctInput" min="1" max="9999" step="10" placeholder="100">
+                <span class="settings-hint">فرق أعلى من النسبة دي → إنذار أحمر. الافتراضي: 100%</span>
+            </div>
+            <label class="settings-toggle">
+                <input type="checkbox" id="showLastPriceToggle" checked>
+                <span>إظهار مقارنة آخر سعر في الفواتير الجديدة</span>
+            </label>
+
+            <div style="display:flex;gap:0.5rem;justify-content:flex-end;margin-top:0.5rem;flex-wrap:wrap;">
+                <button class="btn-outline-sm" onclick="resetPriceSettings()">
+                    <i class="fas fa-undo"></i> الافتراضي
+                </button>
+                <button class="btn-outline-sm" onclick="closePriceSettingsModal()">إلغاء</button>
+                <button class="btn-success-sm" onclick="savePriceSettings()">
+                    <i class="fas fa-save"></i> حفظ
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

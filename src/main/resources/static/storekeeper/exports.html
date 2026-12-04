@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الصادر | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="exports.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="exports.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-warehouse"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+        <p>لوحة تحكم أمين المخزن</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="storekeeper.html" class="nav-item"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a href="imports.html" class="nav-item"><i class="fas fa-box-open"></i><span>الوارد</span></a>
+        <a href="exports.html" class="nav-item active"><i class="fas fa-box"></i><span>الصادر</span></a>
+        <a href="alarms.html" class="nav-item"><i class="fas fa-bell"></i><span>الإنذارات</span></a>
+        <a href="inventory.html" class="nav-item"><i class="fas fa-clipboard-list"></i><span>الجرد</span></a>
+        <a href="edit.html" class="nav-item"><i class="fas fa-gear"></i><span>الإعدادات</span></a>
+        <a href="items.html" class="nav-item"><i class="fas fa-cubes"></i><span>الأصناف</span></a>
+        <a href="customers.html" class="nav-item"><i class="fas fa-users"></i><span>العملاء</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1>الصادر</h1>
+        <div class="top-bar-actions">
+            <button class="btn-primary-sm" onclick="refreshAll()"><i class="fas fa-sync-alt"></i> تحديث</button>
+        </div>
+    </div>
+
+    <div class="tabs-header">
+        <button class="tab-btn active" data-tab="surgery">
+            <i class="fas fa-procedures"></i> العمليات
+        </button>
+        <button class="tab-btn" data-tab="freesale">
+            <i class="fas fa-cash-register"></i> البيع الحر
+        </button>
+    </div>
+
+    <!-- TAB 1: SURGERY -->
+    <div class="tab-content active" id="tab-surgery">
+        <!-- ✨ معدّل: section-title مع زرار عرض المخفية -->
+        <div class="section-title" style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <i class="fas fa-procedures"></i>
+            <span>العمليات المتاحة للصرف</span>
+            <span class="count-badge" id="availableCount">0</span>
+            <button id="toggleHiddenBtn"
+                    class="btn-outline-sm"
+                    style="display:none;margin-inline-start:auto;font-size:0.75rem;padding:0.3rem 0.7rem;"
+                    onclick="toggleHiddenSurgeries()">
+                <i class="fas fa-eye"></i> عرض المخفية
+            </button>
+        </div>
+
+        <div class="table-wrap" id="availableTableWrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>التاريخ</th><th>المريض</th><th>الدكتور</th>
+                    <th>نوع العملية</th><th>الغرفة</th><th>المرحلة</th><th>إجراء</th>
+                </tr>
+                </thead>
+                <tbody id="availableBody">
+                <tr><td colspan="8" class="empty-row">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title">
+            <i class="fas fa-file-invoice"></i>
+            <span>فواتير الصرف</span>
+        </div>
+
+        <div class="search-bar">
+            <div class="search-group" style="min-width:110px;"><label>رقم الفاتورة</label><input type="number" id="searchInvoiceId" placeholder="ID"></div>
+            <div class="search-group" style="min-width:110px;"><label>رقم العملية</label><input type="number" id="searchSurgeryId" placeholder="ID"></div>
+            <div class="search-group"><label>المريض</label><input type="text" id="searchPatient" placeholder="اسم المريض..."></div>
+            <div class="search-group"><label>الدكتور</label><input type="text" id="searchDoctor" placeholder="اسم الدكتور..."></div>
+            <div class="search-group"><label>من تاريخ</label><input type="date" id="searchFromDate"></div>
+            <div class="search-group"><label>إلى تاريخ</label><input type="date" id="searchToDate"></div>
+            <div class="search-group" style="min-width:100px;">
+                <label>الحالة</label>
+                <select id="searchDeleted">
+                    <option value="false">نشطة</option>
+                    <option value="true">ملغاة</option>
+                    <option value="" selected>الكل</option>
+                </select>
+            </div>
+            <div class="search-actions">
+                <button class="btn-primary-sm" onclick="searchInvoices(0)"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-outline-sm" onclick="resetSearch()"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+
+        <div class="table-wrap invoices">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>رقم الفاتورة</th><th>التاريخ</th><th>المريض</th>
+                    <th>الدكتور</th><th>نوع العملية</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th>
+                </tr>
+                </thead>
+                <tbody id="invoicesBody">
+                <tr><td colspan="9" class="empty-row">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-container" id="invoicesPagination"></div>
+    </div>
+
+    <!-- TAB 2: FREE SALE -->
+    <div class="tab-content" id="tab-freesale">
+        <div class="section-title" style="justify-content: space-between;">
+            <span style="display:flex;align-items:center;gap:0.6rem;">
+                <i class="fas fa-cash-register" style="color:var(--accent);"></i>
+                <span>فواتير البيع الحر</span>
+            </span>
+            <button class="btn-primary-sm" onclick="openFreeSaleCreateModal()">
+                <i class="fas fa-plus-circle"></i> فاتورة بيع حر جديدة
+            </button>
+        </div>
+
+        <div class="search-bar">
+            <div class="search-group" style="min-width:110px;"><label>رقم الفاتورة</label><input type="number" id="fsSearchInvoiceId" placeholder="ID"></div>
+            <div class="search-group"><label>العميل</label><input type="text" id="fsSearchCustomer" placeholder="اسم العميل..."></div>
+            <div class="search-group"><label>من تاريخ</label><input type="date" id="fsSearchFromDate"></div>
+            <div class="search-group"><label>إلى تاريخ</label><input type="date" id="fsSearchToDate"></div>
+            <div class="search-group" style="min-width:100px;">
+                <label>الحالة</label>
+                <select id="fsSearchDeleted">
+                    <option value="false">نشطة</option>
+                    <option value="true">ملغاة</option>
+                    <option value="" selected>الكل</option>
+                </select>
+            </div>
+            <div class="search-actions">
+                <button class="btn-primary-sm" onclick="searchFreeSales(0)"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-outline-sm" onclick="resetFreeSaleSearch()"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+
+        <div class="table-wrap invoices">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th>
+                    <th>الهاتف</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th>
+                </tr>
+                </thead>
+                <tbody id="freeSalesBody">
+                <tr><td colspan="8" class="empty-row">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination-container" id="freeSalesPagination"></div>
+    </div>
+</main>
+
+<!-- Create Dispense Modal (Surgery) -->
+<div class="modal-overlay" id="createModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeCreateModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-prescription-bottle-medical"></i>
+            <h2 id="createModalTitle">إنشاء فاتورة صرف جديدة</h2>
+        </div>
+
+        <div class="surgery-info" id="surgeryInfoBox"></div>
+
+        <div class="invoice-header">
+            <div class="field">
+                <label>تاريخ الصرف *</label>
+                <input type="date" id="exportDate">
+            </div>
+        </div>
+
+        <div class="section-title" style="font-size:1rem;">
+            <i class="fas fa-boxes"></i>
+            <span>الأصناف</span>
+            <span class="count-badge" id="itemsCount">0</span>
+        </div>
+
+        <div class="items-toolbar">
+            <div class="search-item">
+                <input type="text" id="itemSearchInput" placeholder="ابحث عن صنف... (اكتب أول حرف)">
+                <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+                <button onclick="addItemFromSearch()"><i class="fas fa-plus"></i> إضافة</button>
+            </div>
+            <button class="btn-outline-sm" onclick="addAllItemsToCart()" id="addAllBtn" style="white-space:nowrap;">
+                <i class="fas fa-list"></i> جميع الأصناف
+            </button>
+            <button class="btn-outline-sm" onclick="openPasteModal('surgery')" style="white-space:nowrap;">
+                <i class="fas fa-paste"></i> لصق
+            </button>
+            <span style="flex:1;"></span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">عدد الأصناف: <span id="cartCount">0</span></span>
+        </div>
+
+        <div class="cart-nav-bar" id="cartNavBar">
+            <button class="cart-nav-btn" onclick="navigateCartItem(-1)" id="cartPrevBtn">
+                <i class="fas fa-arrow-up"></i> السابق
+            </button>
+            <div class="cart-nav-info">
+                <i class="fas fa-location-dot"></i>
+                <span id="cartNavLabel">الصنف 1 من 1</span>
+            </div>
+            <button class="cart-nav-btn" onclick="navigateCartItem(1)" id="cartNextBtn">
+                التالي <i class="fas fa-arrow-down"></i>
+            </button>
+        </div>
+
+        <div class="cart-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:30px;">#</th>
+                    <th style="min-width:150px;">الصنف</th>
+                    <th style="min-width:120px;">سعر البيع *</th>
+                    <th style="min-width:560px;">الدفعات (FEFO)</th>
+                    <th style="min-width:90px;">الإجمالي</th>
+                    <th style="width:40px;"></th>
+                </tr>
+                </thead>
+                <tbody id="cartBody">
+                <tr><td colspan="6" class="empty-row">لا توجد أصناف. ابحث عن صنف وأضفه.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title equipment-title" style="font-size:1rem;margin-top:0.8rem;">
+            <i class="fas fa-tools"></i>
+            <span>استخدام المعدات</span>
+            <span class="count-badge" id="equipmentCount">0</span>
+        </div>
+
+        <div class="items-toolbar">
+            <div class="search-item">
+                <input type="text" id="equipmentSearchInput" placeholder="ابحث عن معدة... (اكتب أول حرف)">
+                <div class="autocomplete-dropdown" id="equipmentAutocompleteDropdown"></div>
+                <button onclick="addEquipmentFromSearch()"><i class="fas fa-plus"></i> إضافة</button>
+            </div>
+        </div>
+
+        <div class="cart-wrap" style="max-height:250px;">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:30px;">#</th>
+                    <th style="min-width:180px;">المعدة</th>
+                    <th style="min-width:120px;">سعر الدقيقة</th>
+                    <th style="min-width:100px;">عدد الدقائق *</th>
+                    <th style="min-width:100px;">الإجمالي</th>
+                    <th style="width:40px;"></th>
+                </tr>
+                </thead>
+                <tbody id="equipmentBody">
+                <tr><td colspan="6" class="empty-row">لا توجد معدات مستخدمة</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="invoice-footer">
+            <div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;">
+                    إجمالي الأصناف: <strong id="itemsTotalLabel">0.00</strong> ج.م
+                    &nbsp;|&nbsp;
+                    إجمالي المعدات: <strong id="equipmentTotalLabel">0.00</strong> ج.م
+                </div>
+                <div>
+                    <span class="total-label">إجمالي الفاتورة:</span>
+                    <span class="total-value" id="cartTotal">0.00</span>
+                    <span style="font-size:0.9rem;color:var(--text-muted);">ج.م</span>
+                </div>
+            </div>
+            <div class="footer-actions">
+                <button class="btn-outline-sm" onclick="closeCreateModal()"><i class="fas fa-times"></i> إلغاء</button>
+                <button class="btn-success-sm" onclick="saveInvoice()"><i class="fas fa-save"></i> حفظ الفاتورة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Dispense Modal -->
+<div class="view-modal-overlay" id="viewModal">
+    <div class="view-modal">
+        <button class="modal-close" onclick="closeViewModal()"><i class="fas fa-times"></i></button>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;">
+            <i class="fas fa-file-invoice" style="font-size:2rem;color:var(--accent);"></i>
+            <h2 style="color:var(--text-primary);font-size:1.4rem;font-weight:700;">تفاصيل فاتورة الصرف</h2>
+        </div>
+        <div id="viewInvoiceContent">
+            <div class="invoice-details">
+                <div class="row"><span class="label">رقم الفاتورة:</span><span class="value" id="viewId">-</span></div>
+                <div class="row"><span class="label">التاريخ:</span><span class="value" id="viewDate">-</span></div>
+                <div class="row"><span class="label">المريض:</span><span class="value" id="viewPatient">-</span></div>
+                <div class="row"><span class="label">الدكتور:</span><span class="value" id="viewDoctor">-</span></div>
+                <div class="row"><span class="label">نوع العملية:</span><span class="value" id="viewSurgeryType">-</span></div>
+                <div class="row"><span class="label">الغرفة:</span><span class="value" id="viewRoom">-</span></div>
+                <div class="row"><span class="label">الحالة:</span><span class="value" id="viewStatus">-</span></div>
+                <div class="row"><span class="label">بواسطة:</span><span class="value" id="viewCreatedBy">-</span></div>
+            </div>
+            <div id="viewExtraContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Free Sale Create Modal -->
+<div class="modal-overlay" id="freeSaleCreateModal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeFreeSaleCreateModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-cash-register"></i>
+            <h2 id="fsCreateModalTitle">فاتورة بيع حر جديدة</h2>
+        </div>
+
+        <div class="section-title" style="font-size:1rem;">
+            <i class="fas fa-user"></i> <span>بيانات العميل</span>
+        </div>
+
+        <div class="customer-picker">
+            <div class="cust-row">
+                <div class="cust-field">
+                    <label>اسم العميل *</label>
+                    <input type="text" id="fsCustomerName" placeholder="ابحث أو اكتب اسم عميل جديد" autocomplete="off">
+                    <div class="cust-autocomplete" id="fsCustomerDropdown"></div>
+                </div>
+                <div class="cust-field">
+                    <label>الهاتف (اختياري)</label>
+                    <input type="text" id="fsCustomerPhone" placeholder="01xxxxxxxxx"
+                           inputmode="numeric" maxlength="11" autocomplete="off">
+                    <span class="err-msg" id="fsCustomerPhoneErr"></span>
+                </div>
+            </div>
+            <div class="cust-row" style="grid-template-columns:1fr;">
+                <div class="cust-field">
+                    <label>الرقم القومي (اختياري)</label>
+                    <input type="text" id="fsCustomerNationalId" placeholder="14 رقم"
+                           inputmode="numeric" maxlength="14" autocomplete="off">
+                    <span class="err-msg" id="fsCustomerNationalIdErr"></span>
+                </div>
+            </div>
+            <input type="hidden" id="fsCustomerId" value="">
+        </div>
+
+        <div class="invoice-header" style="margin-top:1rem;">
+            <div class="field">
+                <label>تاريخ البيع *</label>
+                <input type="date" id="fsExportDate">
+            </div>
+        </div>
+
+        <div class="section-title" style="font-size:1rem;">
+            <i class="fas fa-boxes"></i>
+            <span>الأصناف</span>
+            <span class="count-badge" id="fsItemsCount">0</span>
+        </div>
+
+        <div class="items-toolbar">
+            <div class="search-item">
+                <input type="text" id="fsItemSearchInput" placeholder="ابحث عن صنف... (اكتب أول حرف)">
+                <div class="autocomplete-dropdown" id="fsItemAutocompleteDropdown"></div>
+                <button onclick="fsAddItemFromSearch()"><i class="fas fa-plus"></i> إضافة</button>
+            </div>
+            <button class="btn-outline-sm" onclick="fsAddAllItemsToCart()" id="fsAddAllBtn" style="white-space:nowrap;">
+                <i class="fas fa-list"></i> جميع الأصناف
+            </button>
+            <button class="btn-outline-sm" onclick="openPasteModal('freesale')" style="white-space:nowrap;">
+                <i class="fas fa-paste"></i> لصق
+            </button>
+            <span style="flex:1;"></span>
+            <span style="font-size:0.75rem;color:var(--text-muted);">عدد الأصناف: <span id="fsCartCount">0</span></span>
+        </div>
+
+        <div class="cart-nav-bar" id="fsCartNavBar">
+            <button class="cart-nav-btn" onclick="navigateFsCartItem(-1)" id="fsCartPrevBtn">
+                <i class="fas fa-arrow-up"></i> السابق
+            </button>
+            <div class="cart-nav-info">
+                <i class="fas fa-location-dot"></i>
+                <span id="fsCartNavLabel">الصنف 1 من 1</span>
+            </div>
+            <button class="cart-nav-btn" onclick="navigateFsCartItem(1)" id="fsCartNextBtn">
+                التالي <i class="fas fa-arrow-down"></i>
+            </button>
+        </div>
+
+        <div class="cart-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:30px;">#</th>
+                    <th style="min-width:150px;">الصنف</th>
+                    <th style="min-width:120px;">سعر البيع *</th>
+                    <th style="min-width:560px;">الدفعات (FEFO)</th>
+                    <th style="min-width:90px;">الإجمالي</th>
+                    <th style="width:40px;"></th>
+                </tr>
+                </thead>
+                <tbody id="fsCartBody">
+                <tr><td colspan="6" class="empty-row">لا توجد أصناف. ابحث عن صنف وأضفه.</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title equipment-title" style="font-size:1rem;margin-top:0.8rem;">
+            <i class="fas fa-tools"></i>
+            <span>استخدام المعدات</span>
+            <span class="count-badge" id="fsEquipmentCount">0</span>
+        </div>
+
+        <div class="items-toolbar">
+            <div class="search-item">
+                <input type="text" id="fsEquipmentSearchInput" placeholder="ابحث عن معدة... (اكتب أول حرف)">
+                <div class="autocomplete-dropdown" id="fsEquipmentAutocompleteDropdown"></div>
+                <button onclick="fsAddEquipmentFromSearch()"><i class="fas fa-plus"></i> إضافة</button>
+            </div>
+        </div>
+
+        <div class="cart-wrap" style="max-height:250px;">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:30px;">#</th>
+                    <th style="min-width:180px;">المعدة</th>
+                    <th style="min-width:120px;">سعر الدقيقة</th>
+                    <th style="min-width:100px;">عدد الدقائق *</th>
+                    <th style="min-width:100px;">الإجمالي</th>
+                    <th style="width:40px;"></th>
+                </tr>
+                </thead>
+                <tbody id="fsEquipmentBody">
+                <tr><td colspan="6" class="empty-row">لا توجد معدات مستخدمة</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="invoice-footer">
+            <div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.2rem;">
+                    إجمالي الأصناف: <strong id="fsItemsTotalLabel">0.00</strong> ج.م
+                    &nbsp;|&nbsp;
+                    إجمالي المعدات: <strong id="fsEquipmentTotalLabel">0.00</strong> ج.م
+                </div>
+                <div>
+                    <span class="total-label">إجمالي الفاتورة:</span>
+                    <span class="total-value" id="fsCartTotal">0.00</span>
+                    <span style="font-size:0.9rem;color:var(--text-muted);">ج.م</span>
+                </div>
+            </div>
+            <div class="footer-actions">
+                <button class="btn-outline-sm" onclick="closeFreeSaleCreateModal()"><i class="fas fa-times"></i> إلغاء</button>
+                <button class="btn-success-sm" onclick="saveFreeSale()"><i class="fas fa-save"></i> حفظ الفاتورة</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Free Sale Modal -->
+<div class="view-modal-overlay" id="freeSaleViewModal">
+    <div class="view-modal">
+        <button class="modal-close" onclick="closeFreeSaleViewModal()"><i class="fas fa-times"></i></button>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem;">
+            <i class="fas fa-cash-register" style="font-size:2rem;color:var(--accent);"></i>
+            <h2 style="color:var(--text-primary);font-size:1.4rem;font-weight:700;">تفاصيل فاتورة البيع الحر</h2>
+        </div>
+        <div id="fsViewContent">
+            <div class="invoice-details">
+                <div class="row"><span class="label">رقم الفاتورة:</span><span class="value" id="fsViewId">-</span></div>
+                <div class="row"><span class="label">التاريخ:</span><span class="value" id="fsViewDate">-</span></div>
+                <div class="row"><span class="label">العميل:</span><span class="value" id="fsViewCustomer">-</span></div>
+                <div class="row"><span class="label">الهاتف:</span><span class="value" id="fsViewPhone">-</span></div>
+                <div class="row"><span class="label">الحالة:</span><span class="value" id="fsViewStatus">-</span></div>
+                <div class="row"><span class="label">بواسطة:</span><span class="value" id="fsViewCreatedBy">-</span></div>
+            </div>
+            <div id="fsViewExtraContent"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Paste Modal -->
+<div class="modal-overlay" id="pasteModal">
+    <div class="modal" style="max-width:600px;">
+        <button class="modal-close" onclick="closePasteModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-paste"></i>
+            <h2>لصق من Excel</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.8rem;">
+            <div class="paste-hint">
+                <b>انسخ الأعمدة من Excel والصقها هنا (Ctrl+V)</b><br>
+                • <b>التنسيق:</b> <code>اسم الصنف | الكمية | سعر البيع</code><br>
+                • سيتم توزيع الكمية تلقائياً على الدفعات المتاحة (FEFO).
+            </div>
+            <textarea id="pasteTextarea" class="paste-textarea" placeholder="الصق البيانات هنا...&#10;مثال:&#10;أتروبين	10	15.00&#10;تراكيم 25	20	25.50"></textarea>
+            <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
+                <button class="btn-outline-sm" onclick="closePasteModal()">إلغاء</button>
+                <button class="btn-success-sm" onclick="applyPaste()"><i class="fas fa-check"></i> تطبيق</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

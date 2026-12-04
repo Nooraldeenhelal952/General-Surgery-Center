@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الملخص المالي | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="../shared/accountant-ui.css">
+    <link rel="stylesheet" href="accountant-dashboard.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/accountant-ui.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="accountant-dashboard.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-calculator"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="accountant.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item active" href="accountant-dashboard.html"><i class="fas fa-chart-pie"></i><span>الملخص المالي</span></a>
+        <a class="nav-item" href="accountant-charts.html"><i class="fas fa-chart-bar"></i><span>التحليلات البيانية</span></a>
+        <a class="nav-item" href="accountant-revenues.html"><i class="fas fa-coins"></i><span>الإيرادات</span></a>
+        <a class="nav-item" href="accountant-expenses.html"><i class="fas fa-money-bill-wave"></i><span>المصروفات</span></a>
+        <a class="nav-item" href="accountant-profitability.html"><i class="fas fa-chart-line"></i><span>الربحية</span></a>
+        <a class="nav-item" href="accountant-workers.html"><i class="fas fa-users"></i><span>العمال</span></a>
+        <a class="nav-item" href="accountant-loans.html"><i class="fas fa-hand-holding-usd"></i><span>السلف</span></a>
+        <a class="nav-item" href="accountant-maintenance.html"><i class="fas fa-tools"></i><span>الصيانات</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-chart-pie" style="color:var(--accent);"></i> الملخص المالي</h1>
+        <div class="top-bar-actions">
+            <button class="btn-profitability" onclick="window.location.href='accountant-profitability.html'">
+                <i class="fas fa-chart-line"></i> تحليل الربحية الكامل
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+        <div class="date-input-group">
+            <label>من</label>
+            <input type="date" id="dashFrom">
+        </div>
+        <div class="date-input-group">
+            <label>إلى</label>
+            <input type="date" id="dashTo">
+        </div>
+        <button class="refresh-btn" onclick="loadDashboard()">
+            <i class="fas fa-sync-alt"></i> تحديث
+        </button>
+    </div>
+
+    <!-- Featured Cards -->
+    <div class="featured-cards">
+        <!-- 1. الربح الحقيقي -->
+        <div class="featured-card success" id="profitCard" data-type="profit" onclick="toggleDetail('profit')">
+            <div class="featured-icon"><i class="fas fa-sack-dollar"></i></div>
+            <div class="featured-label">
+                الربح الحقيقي
+                <span class="tip-icon" data-tip="ربح المبيعات + الأجهزة + الاستقبال − المصروفات التشغيلية&#10;على أساس الاستحقاق — لا يشمل السلف أو الهالك"></span>
+            </div>
+            <div class="featured-desc">بعد خصم كل المصروفات التشغيلية</div>
+            <div class="featured-value" id="realNetProfit">0.00</div>
+            <div class="featured-meta">
+                هامش الربح: <span id="realProfitMargin">0.00%</span>
+            </div>
+            <div class="featured-toggle">
+                <span>عرض التفاصيل</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+
+        <!-- 2. التدفق النقدي -->
+        <div class="featured-card info" id="cashFlowCard" data-type="cash" onclick="toggleDetail('cash')">
+            <div class="featured-icon"><i class="fas fa-money-bill-transfer"></i></div>
+            <div class="featured-label">
+                التدفق النقدي
+                <span class="tip-icon" data-tip="الإيرادات المحصلة − (المصروفات التشغيلية + السلف)&#10;لا يشمل الهالك لأنه خسارة مخزون غير نقدية"></span>
+            </div>
+            <div class="featured-desc">الإيرادات المحصلة − (التشغيلية + السلف)</div>
+            <div class="featured-value" id="cashFlowNet">0.00</div>
+            <div class="featured-meta">لا يشمل الهالك (خسارة مخزون غير نقدية)</div>
+            <div class="featured-toggle">
+                <span>عرض التفاصيل</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+
+        <!-- 3. إجمالي الإيرادات -->
+        <div class="featured-card primary" id="revenueCard" data-type="revenue" onclick="toggleDetail('revenue')">
+            <div class="featured-icon"><i class="fas fa-coins"></i></div>
+            <div class="featured-label">
+                إجمالي الإيرادات
+                <span class="tip-icon" data-tip="فواتير المخازن (عمليات + بيع حر) + فواتير الاستقبال&#10;خلال الفترة المحددة"></span>
+            </div>
+            <div class="featured-desc">المخازن + الاستقبال</div>
+            <div class="featured-value" id="totalRevenue">0.00</div>
+            <div class="featured-meta">خلال الفترة المحددة</div>
+            <div class="featured-toggle">
+                <span>عرض التفاصيل</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Section -->
+    <div class="detail-section" id="detailSection" style="display:none;">
+        <div class="detail-header">
+            <h3 id="detailTitle">—</h3>
+            <button class="btn-close-detail" onclick="closeDetail()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="detail-body" id="detailBody"></div>
+    </div>
+
+    <!-- Bottom Cards -->
+    <div class="bottom-cards">
+        <div class="info-card">
+            <div class="info-icon purple"><i class="fas fa-vault"></i></div>
+            <div class="info-content">
+                <div class="info-label">
+                    رأس المال المستثمر
+                    <span class="tip-icon" data-tip="قيمة المخزون الحالي بسعر الشراء&#10;كل الدفعات النشطة × سعر الشراء"></span>
+                </div>
+                <div class="info-desc">قيمة المخزون الحالي بسعر الشراء</div>
+                <div class="info-value" id="currentInventoryCapital">0.00</div>
+            </div>
+        </div>
+
+        <div class="info-card danger">
+            <div class="info-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="info-content">
+                <div class="info-label">
+                    قيمة الهالك الحالي
+                    <span class="tip-icon" data-tip="قيمة الدفعات المنتهية الصلاحية اللي عليها رصيد&#10;لم يتم التخلص منها بعد"></span>
+                </div>
+                <div class="info-desc">دفعات منتهية الصلاحية برصيد</div>
+                <div class="info-value" id="currentExpiredStockValue">0.00</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الإيرادات | لوحة المحاسب</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="../shared/accountant-ui.css">
+    <link rel="stylesheet" href="accountant-revenues.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/accountant-ui.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="accountant-revenues.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-calculator"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="accountant.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="accountant-dashboard.html"><i class="fas fa-chart-pie"></i><span>الملخص المالي</span></a>
+        <a class="nav-item" href="accountant-charts.html"><i class="fas fa-chart-bar"></i><span>التحليلات البيانية</span></a>
+        <a class="nav-item active" href="accountant-revenues.html"><i class="fas fa-coins"></i><span>الإيرادات</span></a>
+        <a class="nav-item" href="accountant-expenses.html"><i class="fas fa-money-bill-wave"></i><span>المصروفات</span></a>
+        <a class="nav-item" href="accountant-profitability.html"><i class="fas fa-chart-line"></i><span>الربحية</span></a>
+        <a class="nav-item" href="accountant-workers.html"><i class="fas fa-users"></i><span>العمال</span></a>
+        <a class="nav-item" href="accountant-loans.html"><i class="fas fa-hand-holding-usd"></i><span>السلف</span></a>
+        <a class="nav-item" href="accountant-maintenance.html"><i class="fas fa-tools"></i><span>الصيانات</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='accountant.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1><i class="fas fa-coins"></i> الإيرادات</h1>
+        </div>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" data-tab="warehouse"><i class="fas fa-warehouse"></i> إيرادات المخازن</button>
+        <button class="tab-btn" data-tab="reception"><i class="fas fa-hospital-user"></i> إيرادات الاستقبال</button>
+        <button class="tab-btn" data-tab="summary"><i class="fas fa-chart-line"></i> المجمّعة</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 1: Warehouse
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content active" id="tab-warehouse">
+        <div class="filter-panel">
+            <div class="filter-field">
+                <label>من تاريخ</label>
+                <input type="date" id="whDateFrom">
+            </div>
+            <div class="filter-field">
+                <label>إلى تاريخ</label>
+                <input type="date" id="whDateTo">
+            </div>
+            <div class="filter-field" style="max-width:180px;">
+                <label>نوع الفاتورة</label>
+                <select id="whTypeFilter">
+                    <option value="">الكل</option>
+                    <option value="SURGERY">عمليات جراحية</option>
+                    <option value="FREE_SALE">بيع حر</option>
+                </select>
+            </div>
+            <div class="quick-ranges">
+                <button class="quick-range-btn" data-range="today" onclick="quickRange('wh','today',event)">اليوم</button>
+                <button class="quick-range-btn" data-range="week" onclick="quickRange('wh','week',event)">الأسبوع</button>
+                <button class="quick-range-btn active" data-range="month" onclick="quickRange('wh','month',event)">الشهر</button>
+                <button class="quick-range-btn" data-range="year" onclick="quickRange('wh','year',event)">السنة</button>
+            </div>
+            <button class="btn-primary" onclick="loadWarehouse(0)"><i class="fas fa-search"></i> عرض</button>
+            <button class="btn-outline" onclick="resetWarehouse()"><i class="fas fa-redo"></i> إعادة</button>
+        </div>
+
+        <!-- ✨ كروت تفصيلية -->
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-coins"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي المبيعات</span>
+                    <span class="stat-desc">إجمالي إيرادات فواتير الصرف</span>
+                    <span class="stat-value" id="whRevenue">0.00</span>
+                    <span class="stat-sub" id="whCountLabel">0 فاتورة</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon teal"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي الربح</span>
+                    <span class="stat-desc">الربح الفعلي بعد خصم التكلفة</span>
+                    <span class="stat-value" id="whProfit">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#5e81ac;">
+                <div class="stat-icon blue"><i class="fas fa-procedures"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إيرادات العمليات</span>
+                    <span class="stat-desc">فواتير صرف العمليات الجراحية</span>
+                    <span class="stat-value" id="whSurgery">0.00</span>
+                    <span class="stat-sub" id="whSurgeryCount">0 فاتورة</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#4c8b3f;">
+                <div class="stat-icon darkgreen"><i class="fas fa-arrow-trend-up"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">ربح العمليات</span>
+                    <span class="stat-desc">ربح فواتير صرف العمليات</span>
+                    <span class="stat-value" id="whSurgeryProfit" style="color:#4c8b3f;">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#b48ead;">
+                <div class="stat-icon pink"><i class="fas fa-cash-register"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إيرادات البيع الحر</span>
+                    <span class="stat-desc">فواتير البيع المباشر للعملاء</span>
+                    <span class="stat-value" id="whFreeSale">0.00</span>
+                    <span class="stat-sub" id="whFreeSaleCount">0 فاتورة</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#4c8b3f;">
+                <div class="stat-icon darkgreen"><i class="fas fa-arrow-trend-up"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">ربح البيع الحر</span>
+                    <span class="stat-desc">ربح فواتير البيع المباشر</span>
+                    <span class="stat-value" id="whFreeSaleProfit" style="color:#4c8b3f;">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:50px;">#</th>
+                    <th>رقم الفاتورة</th>
+                    <th>التاريخ</th>
+                    <th>النوع</th>
+                    <th>الجهة</th>
+                    <th>عدد الأصناف</th>
+                    <th>عدد المعدات</th>
+                    <th>الإجمالي</th>
+                    <th>الربح</th>
+                    <th>الحالة</th>
+                </tr>
+                </thead>
+                <tbody id="whTableBody">
+                <tr><td colspan="10" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="whPagination"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 2: Reception
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content" id="tab-reception">
+        <div class="filter-panel">
+            <div class="filter-field">
+                <label>من تاريخ</label>
+                <input type="date" id="rcDateFrom">
+            </div>
+            <div class="filter-field">
+                <label>إلى تاريخ</label>
+                <input type="date" id="rcDateTo">
+            </div>
+            <div class="quick-ranges">
+                <button class="quick-range-btn" data-range="today" onclick="quickRange('rc','today',event)">اليوم</button>
+                <button class="quick-range-btn" data-range="week" onclick="quickRange('rc','week',event)">الأسبوع</button>
+                <button class="quick-range-btn active" data-range="month" onclick="quickRange('rc','month',event)">الشهر</button>
+                <button class="quick-range-btn" data-range="year" onclick="quickRange('rc','year',event)">السنة</button>
+            </div>
+            <button class="btn-primary" onclick="loadReception(0)"><i class="fas fa-search"></i> عرض</button>
+            <button class="btn-outline" onclick="resetReception()"><i class="fas fa-redo"></i> إعادة</button>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-file-invoice-dollar"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي الفواتير</span>
+                    <span class="stat-desc">إجمالي فواتير غرف العمليات والإفاقة</span>
+                    <span class="stat-value" id="rcTotal">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon teal"><i class="fas fa-calculator"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">متوسط الفاتورة</span>
+                    <span class="stat-desc">متوسط قيمة الفاتورة الواحدة</span>
+                    <span class="stat-value" id="rcAvg">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon purple"><i class="fas fa-list-ol"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">عدد الفواتير</span>
+                    <span class="stat-desc">عدد فواتير الاستقبال</span>
+                    <span class="stat-value" id="rcCount">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th style="width:50px;">#</th>
+                    <th>رقم الفاتورة</th>
+                    <th>رقم العملية</th>
+                    <th>المريض</th>
+                    <th>غرفة العمليات</th>
+                    <th>غرفة الإفاقة</th>
+                    <th>الإجمالي</th>
+                </tr>
+                </thead>
+                <tbody id="rcTableBody">
+                <tr><td colspan="7" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="rcPagination"></div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         Tab 3: Summary
+         ═══════════════════════════════════════════════════════ -->
+    <div class="tab-content" id="tab-summary">
+        <div class="filter-panel">
+            <div class="filter-field">
+                <label>من تاريخ</label>
+                <input type="date" id="sumDateFrom">
+            </div>
+            <div class="filter-field">
+                <label>إلى تاريخ</label>
+                <input type="date" id="sumDateTo">
+            </div>
+            <div class="quick-ranges">
+                <button class="quick-range-btn" data-range="today" onclick="quickRange('sum','today',event)">اليوم</button>
+                <button class="quick-range-btn" data-range="week" onclick="quickRange('sum','week',event)">الأسبوع</button>
+                <button class="quick-range-btn active" data-range="month" onclick="quickRange('sum','month',event)">الشهر</button>
+                <button class="quick-range-btn" data-range="year" onclick="quickRange('sum','year',event)">السنة</button>
+                <button class="quick-range-btn" data-range="all" onclick="quickRange('sum','all',event)">الكل</button>
+            </div>
+            <button class="btn-primary" onclick="loadSummary()"><i class="fas fa-sync-alt"></i> تحديث</button>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <div class="stat-card" style="border-right-color:#5e81ac;">
+                <div class="stat-icon blue"><i class="fas fa-procedures"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">العمليات</span>
+                    <span class="stat-desc">إجمالي فواتير صرف العمليات</span>
+                    <span class="stat-value" id="sumSurgery">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#b48ead;">
+                <div class="stat-icon pink"><i class="fas fa-cash-register"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">البيع الحر</span>
+                    <span class="stat-desc">إجمالي فواتير البيع المباشر</span>
+                    <span class="stat-value" id="sumFreeSale">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#8fbcbb;">
+                <div class="stat-icon teal"><i class="fas fa-warehouse"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إجمالي المخازن</span>
+                    <span class="stat-desc">العمليات + البيع الحر</span>
+                    <span class="stat-value" id="sumWarehouse">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#4c8b3f;">
+                <div class="stat-icon darkgreen"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">ربح المخزن</span>
+                    <span class="stat-desc">الربح الفعلي من المخازن</span>
+                    <span class="stat-value" id="sumWarehouseProfit" style="color:#4c8b3f;">0.00</span>
+                </div>
+            </div>
+            <div class="stat-card" style="border-right-color:#81a1c1;">
+                <div class="stat-icon blue"><i class="fas fa-hospital-user"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">إيرادات الاستقبال</span>
+                    <span class="stat-desc">إجمالي فواتير المرضى</span>
+                    <span class="stat-value" id="sumReception">0.00</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-grid" style="grid-template-columns: 1fr; margin-top: 0.5rem;">
+            <div class="stat-card" style="
+                border-right-color: #4c8b3f;
+                border-right-width: 6px;
+                background: linear-gradient(135deg,
+                    color-mix(in srgb, #4c8b3f 8%, var(--bg-card)),
+                    var(--bg-card));
+                justify-content: center;
+                text-align: center;
+                padding: 1.8rem 1.5rem;">
+                <div class="stat-info" style="align-items: center; gap: 0.5rem;">
+                    <span class="stat-label" style="font-size: 1rem;">الإجمالي الكلي</span>
+                    <span class="stat-desc">المخازن + الاستقبال</span>
+                    <span class="stat-value" id="sumGrand"
+                          style="color: #4c8b3f; font-size: 2.5rem; text-align: center;">
+                        0.00
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div style="background: var(--bg-card); border-radius: 1rem; box-shadow: 0 4px 15px var(--shadow); overflow: hidden; margin-top: 1.5rem;">
+            <div style="padding: 1rem 1.2rem; background: var(--bg-hover); border-bottom: 1px solid var(--border);">
+                <h3 style="color: var(--text-primary); font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-calendar-alt" style="color: var(--accent);"></i>
+                    التفاصيل الشهرية
+                </h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="monthly-table">
+                    <thead>
+                    <tr>
+                        <th>الشهر</th>
+                        <th>العمليات</th>
+                        <th>البيع الحر</th>
+                        <th>إجمالي المخازن</th>
+                        <th>الاستقبال</th>
+                        <th>الإجمالي</th>
+                    </tr>
+                    </thead>
+                    <tbody id="monthlyTableBody">
+                    <tr><td colspan="6" class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</td></tr>
+                    </tbody>
+                    <tfoot id="monthlyTableFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة المحاسب | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="accountant.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="accountant.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-calculator"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <button class="nav-item active"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <a class="nav-item" href="accountant-dashboard.html"><i class="fas fa-chart-pie"></i><span>الملخص المالي</span></a>
+        <a class="nav-item" href="accountant-charts.html"><i class="fas fa-chart-bar"></i><span>التحليلات البيانية</span></a>
+        <a class="nav-item" href="accountant-revenues.html"><i class="fas fa-coins"></i><span>الإيرادات</span></a>
+        <a class="nav-item" href="accountant-expenses.html"><i class="fas fa-money-bill-wave"></i><span>المصروفات</span></a>
+        <a class="nav-item" href="accountant-profitability.html"><i class="fas fa-chart-line"></i><span>الربحية</span></a>
+        <a class="nav-item" href="accountant-workers.html"><i class="fas fa-users"></i><span>العمال</span></a>
+        <a class="nav-item" href="accountant-loans.html"><i class="fas fa-hand-holding-usd"></i><span>السلف</span></a>
+        <a class="nav-item" href="accountant-maintenance.html"><i class="fas fa-tools"></i><span>الصيانات</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1>لوحة المحاسب</h1>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <div class="cards-grid">
+        <a href="accountant-dashboard.html" class="card">
+            <div class="card-icon dashboard"><i class="fas fa-chart-pie"></i></div>
+            <h2>الملخص المالي</h2>
+            <p>صافي الربح والإيرادات والمصروفات</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+        <a href="accountant-charts.html" class="card">
+            <div class="card-icon charts"><i class="fas fa-chart-bar"></i></div>
+            <h2>التحليلات البيانية</h2>
+            <p>رسوم بيانية للإيرادات والمصروفات والربح</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+        <a href="accountant-revenues.html" class="card">
+            <div class="card-icon revenues"><i class="fas fa-coins"></i></div>
+            <h2>الإيرادات</h2>
+            <p>إيرادات الاستقبال والمخازن</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="accountant-expenses.html" class="card">
+            <div class="card-icon expenses"><i class="fas fa-money-bill-wave"></i></div>
+            <h2>المصروفات</h2>
+            <p>رواتب ومشتريات وسلف وصيانات وهالك</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <!-- ✨ كارت الربحية (جديد) -->
+        <a href="accountant-profitability.html" class="card featured">
+            <div class="card-icon profitability"><i class="fas fa-chart-line"></i></div>
+            <h2>الربحية</h2>
+            <p>تحليل الربح الحقيقي وهامش الربح</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="accountant-workers.html" class="card">
+            <div class="card-icon workers"><i class="fas fa-users"></i></div>
+            <h2>العمال</h2>
+            <p>حضور ومدفوعات العمال</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="accountant-loans.html" class="card">
+            <div class="card-icon loans"><i class="fas fa-hand-holding-usd"></i></div>
+            <h2>السلف</h2>
+            <p>سلف وسدادات الموظفين</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+
+        <a href="accountant-maintenance.html" class="card">
+            <div class="card-icon maintenance"><i class="fas fa-tools"></i></div>
+            <h2>الصيانات</h2>
+            <p>صيانات المعدات والغرف</p>
+            <span class="hint">اضغط للعرض</span>
+        </a>
+    </div>
+</main>
+</body>
+</html>

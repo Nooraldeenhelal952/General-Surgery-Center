@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>التحليلات البيانية | مركز الفيروز التخصصي</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+
+    <!-- ✅ Chart.js — محلي (بدل CDN) -->
+    <script src="../vendor/chart/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="../shared/accountant-ui.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+
+    <style>
+        .main-content { margin-right: 260px; padding: 1.5rem 2rem; min-height: 100vh; overflow-y: auto; }
+        .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+        .top-bar h1 { font-size: 1.8rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+        .btn-export { background: var(--bg-card); color: var(--text-secondary); border: 2px solid var(--border); padding: 0.65rem 1rem; border-radius: 0.7rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.3s; }
+        .btn-export:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+        .filter-bar { display: flex; gap: 0.6rem; align-items: flex-end; background: var(--bg-card); padding: 1rem 1.3rem; border-radius: 1rem; box-shadow: 0 4px 15px var(--shadow); margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .date-input-group { display: flex; flex-direction: column; gap: 0.3rem; flex: 0 0 160px; }
+        .date-input-group label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+        .date-input-group input { padding: 0.65rem 0.9rem; border: 2px solid var(--border); border-radius: 0.7rem; font-size: 0.85rem; font-family: inherit; background: var(--bg-card); color: var(--text-primary); outline: none; }
+        .date-input-group input:focus { border-color: var(--accent); }
+        .quick-ranges { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+        .quick-range-btn { background: var(--bg-hover); border: 1px solid var(--border); color: var(--text-secondary); padding: 0.55rem 0.8rem; border-radius: 0.6rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.25s; }
+        .quick-range-btn:hover, .quick-range-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .refresh-btn { background: linear-gradient(135deg, var(--accent), var(--accent-light)); color: white; border: none; padding: 0.65rem 1.3rem; border-radius: 0.7rem; font-size: 0.85rem; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.3s; margin-right: auto; }
+        .refresh-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px var(--shadow); }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .kpi-card { background: var(--bg-card); border-radius: 1rem; padding: 1.2rem 1.3rem; box-shadow: 0 4px 15px var(--shadow); display: flex; align-items: center; gap: 1rem; border-right: 4px solid var(--accent); transition: transform 0.25s, box-shadow 0.25s; }
+        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px var(--shadow); }
+        .kpi-card.success { border-right-color: var(--success); }
+        .kpi-card.danger { border-right-color: var(--danger); }
+        .kpi-card.primary { border-right-color: var(--accent); }
+        .kpi-card.info { border-right-color: var(--info); }
+        .kpi-icon { width: 52px; height: 52px; border-radius: 0.8rem; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.4rem; flex-shrink: 0; }
+        .kpi-card.success .kpi-icon { background: linear-gradient(135deg, #4c8b3f, #2d5a1e); }
+        .kpi-card.danger .kpi-icon { background: linear-gradient(135deg, #bf616a, #8f3d46); }
+        .kpi-card.primary .kpi-icon { background: linear-gradient(135deg, var(--accent), var(--accent-light)); }
+        .kpi-card.info .kpi-icon { background: linear-gradient(135deg, #81a1c1, #5e81ac); }
+        .kpi-body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; flex: 1; }
+        .kpi-label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+        .kpi-value { font-size: 1.5rem; font-weight: 900; font-family: ui-monospace, monospace; direction: ltr; text-align: right; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-card.success .kpi-value { color: var(--success); }
+        .kpi-card.danger .kpi-value { color: var(--danger); }
+        .kpi-card.primary .kpi-value { color: var(--accent); }
+        .kpi-card.info .kpi-value { color: var(--accent); }
+        .chart-card { background: var(--bg-card); border-radius: 1rem; padding: 1.2rem 1.4rem 1.4rem; box-shadow: 0 4px 15px var(--shadow); margin-bottom: 1.5rem; }
+        .chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 0.5rem; }
+        .chart-header h3 { font-size: 1rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+        .chart-header h3 i { color: var(--accent); }
+        .chart-hint { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+        .chart-body { position: relative; height: 320px; }
+        .chart-full .chart-body { height: 380px; }
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        .charts-row .chart-card { margin-bottom: 0; }
+        .charts-row .chart-body { height: 300px; }
+        .chart-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--bg-card) 85%, transparent); border-radius: 0.6rem; z-index: 10; color: var(--text-muted); font-size: 0.85rem; font-weight: 700; gap: 0.5rem; }
+        .chart-loading i { font-size: 1.4rem; }
+        .chart-error { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem; background: color-mix(in srgb, var(--bg-card) 92%, transparent); border-radius: 0.6rem; text-align: center; padding: 1.5rem; z-index: 10; color: var(--danger); }
+        .chart-error i { font-size: 2.5rem; opacity: 0.7; }
+        .chart-error strong { font-size: 0.9rem; font-weight: 800; }
+        .chart-error span { font-size: 0.78rem; color: var(--text-muted); max-width: 320px; line-height: 1.5; }
+        @media (max-width: 992px) { .charts-row { grid-template-columns: 1fr; } .chart-full .chart-body { height: 320px; } }
+        @media (max-width: 768px) { .main-content { margin-right: 0 !important; padding: 1rem; } .kpi-grid { grid-template-columns: 1fr 1fr; } .kpi-value { font-size: 1.1rem; } .filter-bar { flex-direction: column; align-items: stretch; } .date-input-group { flex: 1 1 auto; } .refresh-btn { margin-right: 0; width: 100%; justify-content: center; } .chart-body, .chart-full .chart-body { height: 260px; } }
+    </style>
+
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/accountant-ui.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-calculator"></i></div>
+        <h2>مركز الفيروز التخصصي</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="accountant.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="accountant-dashboard.html"><i class="fas fa-chart-pie"></i><span>الملخص المالي</span></a>
+        <a class="nav-item active" href="accountant-charts.html"><i class="fas fa-chart-bar"></i><span>التحليلات البيانية</span></a>
+        <a class="nav-item" href="accountant-revenues.html"><i class="fas fa-coins"></i><span>الإيرادات</span></a>
+        <a class="nav-item" href="accountant-expenses.html"><i class="fas fa-money-bill-wave"></i><span>المصروفات</span></a>
+        <a class="nav-item" href="accountant-profitability.html"><i class="fas fa-chart-line"></i><span>الربحية</span></a>
+        <a class="nav-item" href="accountant-workers.html"><i class="fas fa-users"></i><span>العمال</span></a>
+        <a class="nav-item" href="accountant-loans.html"><i class="fas fa-hand-holding-usd"></i><span>السلف</span></a>
+        <a class="nav-item" href="accountant-maintenance.html"><i class="fas fa-tools"></i><span>الصيانات</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-chart-bar" style="color:var(--accent);"></i> التحليلات البيانية</h1>
+        <div class="top-bar-actions">
+            <button class="btn-export" id="exportBtn"><i class="fas fa-download"></i> تحميل الصفحة</button>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="date-input-group">
+            <label>من</label>
+            <input type="date" id="chartFrom">
+        </div>
+        <div class="date-input-group">
+            <label>إلى</label>
+            <input type="date" id="chartTo">
+        </div>
+        <div class="quick-ranges">
+            <button class="quick-range-btn" data-range="month" onclick="setRange('month',event)">الشهر</button>
+            <button class="quick-range-btn" data-range="quarter" onclick="setRange('quarter',event)">الربع</button>
+            <button class="quick-range-btn" data-range="year" onclick="setRange('year',event)">السنة</button>
+            <button class="quick-range-btn" data-range="last6m" onclick="setRange('last6m',event)">6 شهور</button>
+            <button class="quick-range-btn" data-range="last12m" onclick="setRange('last12m',event)">12 شهر</button>
+        </div>
+        <button class="refresh-btn" onclick="loadAll()"><i class="fas fa-sync-alt"></i> عرض</button>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card success">
+            <div class="kpi-icon"><i class="fas fa-coins"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-label">الإيرادات</div>
+                <div class="kpi-value" id="kpiRevenue">0.00</div>
+            </div>
+        </div>
+        <div class="kpi-card danger">
+            <div class="kpi-icon"><i class="fas fa-money-bill-wave"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-label">المصروفات</div>
+                <div class="kpi-value" id="kpiExpenses">0.00</div>
+            </div>
+        </div>
+        <div class="kpi-card primary">
+            <div class="kpi-icon"><i class="fas fa-sack-dollar"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-label">الربح الحقيقي</div>
+                <div class="kpi-value" id="kpiProfit">0.00</div>
+            </div>
+        </div>
+        <div class="kpi-card info">
+            <div class="kpi-icon"><i class="fas fa-percent"></i></div>
+            <div class="kpi-body">
+                <div class="kpi-label">هامش الربح</div>
+                <div class="kpi-value" id="kpiMargin">0.00%</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-card chart-full">
+        <div class="chart-header">
+            <h3><i class="fas fa-chart-line"></i> الاتجاه الشهري</h3>
+            <span class="chart-hint">الإيرادات vs المصروفات vs الربح</span>
+        </div>
+        <div class="chart-body"><canvas id="monthlyChart"></canvas></div>
+    </div>
+
+    <div class="charts-row">
+        <div class="chart-card">
+            <div class="chart-header"><h3><i class="fas fa-chart-pie"></i> مصادر الإيرادات</h3></div>
+            <div class="chart-body"><canvas id="revenueChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-header"><h3><i class="fas fa-chart-pie"></i> توزيع المصروفات</h3></div>
+            <div class="chart-body"><canvas id="expenseChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="chart-card chart-full">
+        <div class="chart-header">
+            <h3><i class="fas fa-water"></i> مسار الربح</h3>
+            <span class="chart-hint">من الإيراد للربح خطوة بخطوة</span>
+        </div>
+        <div class="chart-body"><canvas id="waterfallChart"></canvas></div>
+    </div>
+</main>
+
+<script>
+    (function () {
+        'use strict';
+
+        console.log('[Charts] Script started — v4');
+        console.log('[Charts] Chart.js available:', typeof Chart !== 'undefined');
+
+        function fmtMoney(v) {
+            if (v === null || v === undefined) return '0.00';
+            return Number(v).toLocaleString('en-EG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        function toLocalISO(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+        function shortMoney(v) {
+            const n = Number(v) || 0;
+            const abs = Math.abs(n);
+            if (abs >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'م';
+            if (abs >= 1_000) return (n / 1_000).toFixed(0) + 'ألف';
+            return n.toFixed(0);
+        }
+        function getColors() {
+            const css = getComputedStyle(document.documentElement);
+            return {
+                accent: css.getPropertyValue('--accent').trim() || '#5e81ac',
+                accentLight: css.getPropertyValue('--accent-light').trim() || '#81a1c1',
+                success: css.getPropertyValue('--success').trim() || '#4c8b3f',
+                danger: css.getPropertyValue('--danger').trim() || '#bf616a',
+                warning: css.getPropertyValue('--warning').trim() || '#ebcb8b',
+                info: css.getPropertyValue('--info').trim() || '#81a1c1',
+                text: css.getPropertyValue('--text-primary').trim() || '#2e3440',
+                textMuted: css.getPropertyValue('--text-muted').trim() || '#7b88a1',
+                border: css.getPropertyValue('--border').trim() || '#d8dee9',
+                bgCard: css.getPropertyValue('--bg-card').trim() || '#fff'
+            };
+        }
+        function showChartError(id, message) {
+            const canvas = document.getElementById(id);
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            parent.querySelectorAll('.chart-error').forEach(el => el.remove());
+            const err = document.createElement('div');
+            err.className = 'chart-error';
+            err.innerHTML = '<i class="fas fa-exclamation-triangle"></i><strong>تعذر عرض الرسم</strong><span>' + message + '</span>';
+            parent.appendChild(err);
+        }
+        function hideChartError(id) {
+            const canvas = document.getElementById(id);
+            if (!canvas) return;
+            canvas.parentElement.querySelectorAll('.chart-error').forEach(el => el.remove());
+        }
+        function showLoading() {
+            ['monthlyChart', 'revenueChart', 'expenseChart', 'waterfallChart'].forEach(id => {
+                const canvas = document.getElementById(id);
+                if (!canvas) return;
+                const parent = canvas.parentElement;
+                if (parent.querySelector('.chart-loading')) return;
+                const loader = document.createElement('div');
+                loader.className = 'chart-loading';
+                loader.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحميل...';
+                parent.appendChild(loader);
+            });
+        }
+        function hideLoading() {
+            document.querySelectorAll('.chart-loading').forEach(el => el.remove());
+        }
+
+        let monthlyChart = null, revenueChart = null, expenseChart = null, waterfallChart = null;
+
+        (function () {
+            const today = new Date();
+            const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            document.getElementById('chartFrom').value = toLocalISO(firstDay);
+            document.getElementById('chartTo').value = toLocalISO(today);
+            document.querySelector('.quick-range-btn[data-range="month"]')?.classList.add('active');
+        })();
+
+        window.setRange = function (type, evt) {
+            const today = new Date();
+            let from, to;
+            if (type === 'month') { from = new Date(today.getFullYear(), today.getMonth(), 1); to = new Date(today.getFullYear(), today.getMonth() + 1, 0); }
+            else if (type === 'quarter') { const q = Math.floor(today.getMonth() / 3); from = new Date(today.getFullYear(), q * 3, 1); to = new Date(today.getFullYear(), q * 3 + 3, 0); }
+            else if (type === 'year') { from = new Date(today.getFullYear(), 0, 1); to = new Date(today.getFullYear(), 11, 31); }
+            else if (type === 'last6m') { to = today; from = new Date(today.getFullYear(), today.getMonth() - 5, 1); }
+            else if (type === 'last12m') { to = today; from = new Date(today.getFullYear(), today.getMonth() - 11, 1); }
+            document.getElementById('chartFrom').value = toLocalISO(from);
+            document.getElementById('chartTo').value = toLocalISO(to);
+            document.querySelectorAll('.quick-range-btn').forEach(b => b.classList.remove('active'));
+            if (evt && evt.target) evt.target.classList.add('active');
+            window.loadAll();
+        };
+
+      window.loadAll = async function () {
+        const from = document.getElementById('chartFrom').value;
+        const to = document.getElementById('chartTo').value;
+        console.log('[Charts] loadAll:', { from, to });
+
+        // ✅ لو App مش موجودة، اخرج (safeLoad هيتولى الأمر)
+        if (typeof window.App === 'undefined') {
+            console.warn('[Charts] App not defined — skipping');
+            return;
+        }
+
+            if (!from || !to) { App.warning('اختر تاريخ البداية والنهاية'); return; }
+            if (from > to) { App.warning('تاريخ البداية يجب أن يكون قبل النهاية'); return; }
+            if (typeof Chart === 'undefined') {
+                ['monthlyChart', 'revenueChart', 'expenseChart', 'waterfallChart'].forEach(id => showChartError(id, 'Chart.js لم يتم تحميله'));
+                App.error('Chart.js لم يتم تحميله');
+                return;
+            }
+            showLoading();
+            try {
+                const params = new URLSearchParams({ from, to });
+                console.log('[Charts] Fetching...');
+                const [dashboard, revSum, expSum] = await Promise.all([
+                    App.fetch('/api/accountant/dashboard?' + params.toString()),
+                    App.fetch('/api/accountant/revenues/summary?' + params.toString()),
+                    App.fetch('/api/accountant/expenses/summary?' + params.toString())
+                ]);
+                console.log('[Charts] Data received successfully');
+                document.getElementById('kpiRevenue').textContent = fmtMoney(dashboard.totalRevenue);
+                document.getElementById('kpiExpenses').textContent = fmtMoney(dashboard.totalExpenses);
+                document.getElementById('kpiProfit').textContent = fmtMoney(dashboard.realNetProfit);
+                const margin = Number(dashboard.profitMargin || 0);
+                const marginEl = document.getElementById('kpiMargin');
+                marginEl.textContent = margin.toFixed(2) + '%';
+                marginEl.style.color = margin < 0 ? 'var(--danger)' : 'var(--success)';
+                renderMonthlyChart(revSum.monthly || [], expSum.monthly || []);
+                renderRevenueDonut(dashboard);
+                renderExpenseDonut(dashboard);
+                renderWaterfall(dashboard);
+                App.success('تم تحديث الرسومات');
+            } catch (err) {
+                console.error('[Charts] Error:', err);
+                const msg = err.message || 'خطأ';
+                ['monthlyChart', 'revenueChart', 'expenseChart', 'waterfallChart'].forEach(id => showChartError(id, msg));
+                if (window.App) App.error('فشل: ' + msg);
+            } finally { hideLoading(); }
+        };
+
+        function renderMonthlyChart(revM, expM) {
+            hideChartError('monthlyChart');
+            const c = getColors();
+            const map = new Map();
+            (revM || []).forEach(r => map.set(r.month, { month: r.month, label: r.monthLabel || r.month, revenue: Number(r.total || 0), expenses: 0 }));
+            (expM || []).forEach(e => { if (!map.has(e.month)) map.set(e.month, { month: e.month, label: e.monthLabel || e.month, revenue: 0, expenses: 0 }); map.get(e.month).expenses = Number(e.total || 0); });
+            const rows = Array.from(map.values()).sort((a, b) => a.month.localeCompare(b.month));
+            rows.forEach(r => r.profit = r.revenue - r.expenses);
+            if (monthlyChart) monthlyChart.destroy();
+            const canvas = document.getElementById('monthlyChart');
+            if (!canvas) return;
+            try {
+                monthlyChart = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: rows.map(r => r.label),
+                        datasets: [
+                            { type: 'bar', label: 'الإيرادات', data: rows.map(r => r.revenue), backgroundColor: c.success + 'B3', borderColor: c.success, borderWidth: 2, borderRadius: 6, order: 2 },
+                            { type: 'bar', label: 'المصروفات', data: rows.map(r => r.expenses), backgroundColor: c.danger + 'B3', borderColor: c.danger, borderWidth: 2, borderRadius: 6, order: 2 },
+                            { type: 'line', label: 'الربح', data: rows.map(r => r.profit), borderColor: c.accent, backgroundColor: c.accent + '33', borderWidth: 3, tension: 0.4, pointRadius: 5, fill: true, order: 1 }
+                        ]
+                    },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        interaction: { intersect: false, mode: 'index' },
+                        plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, padding: 15, color: c.text } } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { callback: shortMoney, color: c.textMuted }, grid: { color: c.border + '55' } },
+                            x: { ticks: { color: c.textMuted }, grid: { display: false } }
+                        }
+                    }
+                });
+            } catch (err) { console.error(err); showChartError('monthlyChart', err.message); }
+        }
+
+        function renderRevenueDonut(d) {
+            hideChartError('revenueChart');
+            const c = getColors();
+            const data = [
+                { label: 'عمليات', value: Number(d.surgeryRevenue || 0), color: c.accent },
+                { label: 'بيع حر', value: Number(d.freeSaleRevenue || 0), color: c.success },
+                { label: 'استقبال', value: Number(d.receptionRevenue || 0), color: c.warning }
+            ].filter(x => x.value > 0);
+            if (revenueChart) revenueChart.destroy();
+            const canvas = document.getElementById('revenueChart');
+            if (!canvas) return;
+            if (data.length === 0) { showChartError('revenueChart', 'لا توجد إيرادات'); return; }
+            try {
+                revenueChart = new Chart(canvas, {
+                    type: 'doughnut',
+                    data: { labels: data.map(x => x.label), datasets: [{ data: data.map(x => x.value), backgroundColor: data.map(x => x.color + 'D9'), borderColor: data.map(x => x.color), borderWidth: 2, hoverOffset: 8 }] },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12, color: c.text } } } }
+                });
+            } catch (err) { console.error(err); showChartError('revenueChart', err.message); }
+        }
+
+        function renderExpenseDonut(d) {
+            hideChartError('expenseChart');
+            const c = getColors();
+            const data = [
+                { label: 'رواتب', value: Number(d.salaries || 0), color: c.danger },
+                { label: 'مشتريات', value: Number(d.purchases || 0), color: c.warning },
+                { label: 'صيانات', value: Number(d.maintenance || 0), color: c.info },
+                { label: 'سلف', value: Math.max(0, Number(d.loansNet || 0)), color: c.accentLight },
+                { label: 'هالك', value: Number(d.writeOffLoss || 0), color: '#8b0000' }
+            ].filter(x => x.value > 0);
+            if (expenseChart) expenseChart.destroy();
+            const canvas = document.getElementById('expenseChart');
+            if (!canvas) return;
+            if (data.length === 0) { showChartError('expenseChart', 'لا توجد مصروفات'); return; }
+            try {
+                expenseChart = new Chart(canvas, {
+                    type: 'doughnut',
+                    data: { labels: data.map(x => x.label), datasets: [{ data: data.map(x => x.value), backgroundColor: data.map(x => x.color + 'D9'), borderColor: data.map(x => x.color), borderWidth: 2, hoverOffset: 8 }] },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 12, color: c.text } } } }
+                });
+            } catch (err) { console.error(err); showChartError('expenseChart', err.message); }
+        }
+
+        function renderWaterfall(d) {
+            hideChartError('waterfallChart');
+            const c = getColors();
+            const tr = Number(d.totalRevenue || 0), cogs = Number(d.cogs || 0), eq = Number(d.equipmentProfit || 0);
+            const sal = Number(d.salaries || 0), pur = Number(d.purchases || 0), mnt = Number(d.maintenance || 0), rnp = Number(d.realNetProfit || 0);
+            let run = 0;
+            const labels = [], ranges = [], colors = [], vals = [];
+            function add(label, val, type) {
+                labels.push(label);
+                if (type === 'total') { ranges.push([0, val]); colors.push(c.accent + 'D9'); run = val; }
+                else { const s = run, e = run + val; ranges.push([Math.min(s, e), Math.max(s, e)]); colors.push(val >= 0 ? c.success + 'D9' : c.danger + 'D9'); run = e; }
+                vals.push(val);
+            }
+            add('الإيرادات', tr, 'total');
+            add('COGS', -cogs, 'delta');
+            add('ربح الأجهزة', eq, 'delta');
+            add('الرواتب', -sal, 'delta');
+            add('المشتريات', -pur, 'delta');
+            add('الصيانات', -mnt, 'delta');
+            add('الربح', rnp, 'total');
+            if (waterfallChart) waterfallChart.destroy();
+            const canvas = document.getElementById('waterfallChart');
+            if (!canvas) return;
+            try {
+                waterfallChart = new Chart(canvas, {
+                    type: 'bar',
+                    data: { labels, datasets: [{ data: ranges, backgroundColor: colors, borderColor: colors.map(c => c.replace('D9', '')), borderWidth: 2, borderRadius: 4, barPercentage: 0.7 }] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false,
+                        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => { const v = vals[ctx.dataIndex]; return (v >= 0 ? '+' : '') + v.toLocaleString('en-EG') + ' ج.م'; } } } },
+                        scales: { y: { beginAtZero: true, ticks: { callback: shortMoney, color: c.textMuted }, grid: { color: c.border + '55' } }, x: { ticks: { color: c.textMuted, maxRotation: 0 }, grid: { display: false } } }
+                    }
+                });
+            } catch (err) { console.error(err); showChartError('waterfallChart', err.message); }
+        }
+
+        document.getElementById('exportBtn').addEventListener('click', () => window.print());
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try { await App.fetch('/api/users/logout', { method: 'POST' }); } catch (e) {}
+            finally { window.location.href = '../index.html'; }
+        });
+        document.addEventListener('app:themeChanged', () => {
+            // ✅ تجاهل أول حدث (وقت init) — عشان ما يعملش double load
+            if (!window.__chartsLoaded) return;
+            const f = document.getElementById('chartFrom').value, t = document.getElementById('chartTo').value;
+            if (f && t) setTimeout(window.loadAll, 200);
+        });
+
+          console.log('[Charts] Initializing v4...');
+
+    // ✅ guard flag — منع double load
+    window.__chartsLoaded = false;
+    function safeLoad() {
+        if (window.__chartsLoaded) {
+            console.log('[Charts] Already loaded — skipping');
+            return;
+        }
+        if (window.App && (window.App._ready || typeof window.App.fetch === 'function')) {
+            window.__chartsLoaded = true;
+            console.log('[Charts] App is ready — loading charts');
+            window.loadAll();
+        } else {
+            console.log('[Charts] Waiting for App...');
+            setTimeout(safeLoad, 150);
+        }
+    }
+    safeLoad();
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# ═══════════════════════════════════════════════════════════
+#  TEST Profile — للـ tests فقط
+#  يستخدم H2 in-memory بدل MySQL
+#  السبب: الـ tests مش المفروض تعتمد على DB حقيقي
+# ═══════════════════════════════════════════════════════════
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;MODE=MySQL
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+
+    # ⚠️ مهم جداً: override للـ connection-init-sql
+    # الـ main config فيه أمر MySQL خاص بالـ information_schema
+    # والـ H2 مش بتفهمه → لازم نستبدله بأمر H2-safe
+    hikari:
+      connection-init-sql: "SELECT 1"
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop        # ينشئ الجداول عند البداية، يمسحها عند النهاية
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
+        generate_statistics: false
+
+  sql:
+    init:
+      mode: never                  # متشغّلش data.sql/schema.sql
+
+  # تعطيل بعض الميزات عشان الاختبار يكون أسرع
+  main:
+    banner-mode: off
+
+logging:
+  level:
+    root: WARN
+    com.general.surgerycenter: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.hibernate: WARN
+    org.hibernate.SQL: WARN

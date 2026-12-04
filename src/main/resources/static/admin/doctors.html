@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الأطباء والتخصصات | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="doctors.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="doctors.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <button class="nav-item" onclick="window.location.href='admin.html'"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="nav-item" onclick="window.location.href='users.html'"><i class="fas fa-users"></i><span>المستخدمين</span></button>
+        <button class="nav-item" onclick="window.location.href='staff.html'"><i class="fas fa-user-md"></i><span>الموظفين</span></button>
+        <button class="nav-item active"><i class="fas fa-user-doctor"></i><span>الأطباء</span></button>
+        <button class="nav-item" onclick="window.location.href='rooms.html'"><i class="fas fa-door-open"></i><span>الغرف</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-audit.html'"><i class="fas fa-clipboard-list"></i><span>سجل العمليات</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-maintenance.html'"><i class="fas fa-tools"></i><span>صيانة النظام</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-monitoring.html'"><i class="fas fa-heartbeat"></i><span>مراقبة النظام</span></button></nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='admin.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1>الأطباء والتخصصات</h1>
+        </div>
+        <div class="top-bar-actions">
+            <button class="btn-primary" id="tabActionBtn"><i class="fas fa-plus"></i> <span id="tabActionText">إضافة طبيب</span></button>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container" id="tabsContainer">
+        <button class="tab-btn active" data-tab="doctors"><i class="fas fa-user-md"></i> الأطباء</button>
+        <button class="tab-btn" data-tab="specializations"><i class="fas fa-tags"></i> التخصصات</button>
+        <button class="tab-btn" data-tab="surgery-types"><i class="fas fa-procedures"></i> أنواع العمليات</button>
+    </div>
+
+    <!-- Tab: Doctors -->
+    <div class="tab-content active" id="tabDoctors">
+        <div class="search-panel" id="doctorSearchPanel">
+            <div class="search-field"><label>رقم الطبيب</label><input type="number" id="searchDoctorId" placeholder="ID"></div>
+            <div class="search-field"><label>الاسم</label><input type="text" id="searchDoctorName" placeholder="بحث بالاسم"></div>
+            <div class="search-field"><label>الهاتف</label><input type="text" id="searchDoctorPhone" placeholder="بحث بالهاتف"></div>
+            <div class="search-field"><label>الرقم القومي</label><input type="text" id="searchDoctorNationalId" placeholder="بحث بالرقم القومي"></div>
+            <div class="search-field">
+                <label>نوع الطبيب</label>
+                <select id="searchDoctorRole">
+                    <option value="">الكل</option>
+                    <option value="SURGEON">جراح</option>
+                    <option value="ANESTHESIOLOGIST">طبيب تخدير</option>
+                </select>
+            </div>
+            <div class="search-field">
+                <label>التخصص</label>
+                <select id="searchDoctorSpecialization"><option value="">الكل</option></select>
+            </div>
+            <div class="search-field">
+                <label>حالة العمل</label>
+                <select id="searchDoctorWorkStatus">
+                    <option value="">الكل</option>
+                    <option value="متاح">متاح</option>
+                    <option value="مشغول">مشغول</option>
+                </select>
+            </div>
+            <div class="search-field">
+                <label>الحالة (نشط)</label>
+                <select id="searchDoctorStatus">
+                    <option value="">الكل</option>
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+            <div class="search-actions">
+                <button class="btn-search" id="searchDoctorBtn"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" id="resetDoctorBtn"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>الاسم</th>
+                    <th>الهاتف</th>
+                    <th>الرقم القومي</th>
+                    <th>نوع الطبيب</th>
+                    <th>التخصص</th>
+                    <th>النقابة</th>
+                    <th>انتهاء الترخيص</th>
+                    <th>حالة العمل</th>
+                    <th>نشط</th>
+                    <th>الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody id="doctorTableBody">
+                <tr><td colspan="11" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tab: Specializations -->
+    <div class="tab-content" id="tabSpecializations">
+        <div class="search-panel" id="specializationSearchPanel">
+            <div class="search-field"><label>رقم التخصص</label><input type="number" id="searchSpecId" placeholder="ID"></div>
+            <div class="search-field"><label>اسم التخصص</label><input type="text" id="searchSpecName" placeholder="بحث بالاسم"></div>
+            <div class="search-field">
+                <label>الحالة</label>
+                <select id="searchSpecStatus">
+                    <option value="">الكل</option>
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+            <div class="search-actions">
+                <button class="btn-search" id="searchSpecBtn"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" id="resetSpecBtn"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>اسم التخصص</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody id="specTableBody">
+                <tr><td colspan="4" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Tab: Surgery Types -->
+    <div class="tab-content" id="tabSurgeryTypes">
+        <div class="search-panel" id="surgeryTypeSearchPanel">
+            <div class="search-field"><label>رقم النوع</label><input type="number" id="searchSurgeryTypeId" placeholder="ID"></div>
+            <div class="search-field"><label>اسم النوع</label><input type="text" id="searchSurgeryTypeName" placeholder="بحث بالاسم"></div>
+            <div class="search-field">
+                <label>التخصص</label>
+                <select id="searchSurgeryTypeSpecialization"><option value="">الكل</option></select>
+            </div>
+            <div class="search-field">
+                <label>الحالة</label>
+                <select id="searchSurgeryTypeStatus">
+                    <option value="">الكل</option>
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+            <div class="search-actions">
+                <button class="btn-search" id="searchSurgeryTypeBtn"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" id="resetSurgeryTypeBtn"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>اسم النوع</th>
+                    <th>التخصص</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody id="surgeryTypeTableBody">
+                <tr><td colspan="5" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<!-- Doctor Modal -->
+<div class="modal-overlay" id="doctorModalOverlay">
+    <div class="modal modal-large">
+        <button class="modal-close" id="doctorModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-user-doctor"></i>
+            <h2 id="doctorModalTitle">إضافة طبيب</h2>
+        </div>
+        <form class="modal-form" id="doctorModalForm">
+
+            <!-- ═══ البيانات الأساسية ═══ -->
+            <div class="form-section-title">
+                <i class="fas fa-id-card"></i>
+                <span>البيانات الأساسية</span>
+            </div>
+
+            <div class="form-field"><label>الاسم الكامل</label><input type="text" id="doctorNameInput" required></div>
+            <div class="form-field"><label>الهاتف</label><input type="text" id="doctorPhoneInput" maxlength="11" required></div>
+            <div class="form-field"><label>الرقم القومي</label><input type="text" id="doctorNationalIdInput" maxlength="14" required></div>
+            <div class="form-field full-width"><label>العنوان</label><input type="text" id="doctorAddressInput"></div>
+            <div class="form-field"><label>تاريخ الميلاد</label><input type="date" id="doctorDobInput" required></div>
+            <div class="form-field">
+                <label>النوع</label>
+                <select id="doctorGenderInput" required>
+                    <option value="Male" selected>ذكر</option>
+                    <option value="Female">أنثى</option>
+                </select>
+            </div>
+
+            <!-- ═══ البيانات المهنية ═══ -->
+            <div class="form-section-title">
+                <i class="fas fa-briefcase"></i>
+                <span>البيانات المهنية</span>
+            </div>
+
+            <div class="form-field">
+                <label>نوع الطبيب</label>
+                <select id="doctorRoleInput" required>
+                    <option value="SURGEON">جراح</option>
+                    <option value="ANESTHESIOLOGIST">طبيب تخدير</option>
+                </select>
+                <div class="form-hint" id="doctorRoleHint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>الجراح يعمل كدكتور رئيسي في العمليات</span>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label>التخصص</label>
+                <select id="doctorSpecializationInput" required></select>
+            </div>
+
+            <div class="form-field">
+                <label>حالة العمل</label>
+                <select id="doctorWorkStatusInput" required>
+                    <option value="متاح">متاح</option>
+                    <option value="مشغول">مشغول</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>نشط</label>
+                <select id="doctorIsActiveInput">
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+
+            <!-- ═══ البيانات الإدارية ═══ -->
+            <div class="form-section-title">
+                <i class="fas fa-id-badge"></i>
+                <span>بيانات إدارية</span>
+                <span class="hint">(اختيارية)</span>
+            </div>
+
+            <div class="form-field">
+                <label>رقم النقابة <span class="optional">(اختياري)</span></label>
+                <input type="text" id="doctorSyndicateInput" maxlength="50" placeholder="مثال: 12345">
+            </div>
+
+            <div class="form-field">
+                <label>تاريخ التعيين <span class="optional">(اختياري)</span></label>
+                <input type="date" id="doctorHireDateInput">
+            </div>
+
+            <div class="form-field">
+                <label>تاريخ انتهاء الترخيص <span class="optional">(اختياري)</span></label>
+                <input type="date" id="doctorLicenseExpiryInput">
+            </div>
+
+            <!-- ═══ جهة الطوارئ ═══ -->
+            <div class="form-section-title">
+                <i class="fas fa-phone-alt"></i>
+                <span>جهة الطوارئ</span>
+                <span class="hint">(اختيارية)</span>
+            </div>
+
+            <div class="form-field">
+                <label>اسم جهة الطوارئ</label>
+                <input type="text" id="doctorEmergencyNameInput" maxlength="100" placeholder="مثال: الزوج/الزوجة">
+            </div>
+            <div class="form-field">
+                <label>رقم الطوارئ</label>
+                <input type="text" id="doctorEmergencyPhoneInput" maxlength="11" placeholder="01xxxxxxxxx">
+            </div>
+
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> حفظ</button>
+        </form>
+    </div>
+</div>
+
+<!-- Specialization Modal -->
+<div class="modal-overlay" id="specModalOverlay">
+    <div class="modal modal-small">
+        <button class="modal-close" id="specModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-tag"></i>
+            <h2 id="specModalTitle">إضافة تخصص</h2>
+        </div>
+        <form class="modal-form" id="specModalForm">
+            <div class="form-field full-width">
+                <label>اسم التخصص</label>
+                <input type="text" id="specNameInput" placeholder="مثال: جراحة قلبية" required>
+            </div>
+            <div class="form-field full-width">
+                <label>الحالة</label>
+                <select id="specIsActiveInput">
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> حفظ</button>
+        </form>
+    </div>
+</div>
+
+<!-- Surgery Type Modal -->
+<div class="modal-overlay" id="surgeryTypeModalOverlay">
+    <div class="modal modal-small">
+        <button class="modal-close" id="surgeryTypeModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-procedures"></i>
+            <h2 id="surgeryTypeModalTitle">إضافة نوع عملية</h2>
+        </div>
+        <form class="modal-form" id="surgeryTypeModalForm">
+            <div class="form-field full-width">
+                <label>اسم النوع</label>
+                <input type="text" id="surgeryTypeNameInput" placeholder="مثال: ولادة طبيعية" required>
+            </div>
+            <div class="form-field full-width">
+                <label>التخصص</label>
+                <select id="surgeryTypeSpecializationInput" required></select>
+            </div>
+            <div class="form-field full-width">
+                <label>الحالة</label>
+                <select id="surgeryTypeIsActiveInput">
+                    <option value="true">نشط</option>
+                    <option value="false">غير نشط</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> حفظ</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>صيانة النظام | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="admin-audit.css">
+    <link rel="stylesheet" href="admin-maintenance.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="admin-maintenance.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="admin.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item" href="users.html"><i class="fas fa-users"></i><span>المستخدمين</span></a>
+        <a class="nav-item" href="staff.html"><i class="fas fa-user-md"></i><span>الموظفين</span></a>
+        <a class="nav-item" href="doctors.html"><i class="fas fa-user-doctor"></i><span>الأطباء</span></a>
+        <a class="nav-item" href="rooms.html"><i class="fas fa-door-open"></i><span>الغرف</span></a>
+        <a class="nav-item" href="admin-audit.html"><i class="fas fa-clipboard-list"></i><span>سجل العمليات</span></a>
+        <button class="nav-item active" onclick="window.location.href='admin-maintenance.html'"><i class="fas fa-tools"></i><span>صيانة النظام</span></button>
+        <button class="nav-item" onclick="window.location.href='admin-monitoring.html'"><i class="fas fa-heartbeat"></i><span>مراقبة النظام</span></button>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <div class="top-bar-right">
+            <button class="back-btn" onclick="window.location.href='admin.html'"><i class="fas fa-arrow-right"></i></button>
+            <h1>صيانة النظام</h1>
+        </div>
+        <div class="top-bar-actions">
+            <button class="btn-primary" id="refreshAllBtn">
+                <i class="fas fa-sync"></i> تحديث الكل
+            </button>
+        </div>
+    </div>
+
+    <!-- ═══ Stats — 6 بطاقات ═══ -->
+    <div class="stats-grid" id="statsGrid">
+        <div class="stat-card">
+            <div class="stat-icon success"><i class="fas fa-file-alt"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">حجم البيانات</div>
+                <div class="stat-value" id="statDataSize">—</div>
+                <small class="stat-sub">البيانات الفعلية فقط</small>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon avg"><i class="fas fa-sitemap"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">حجم الفهارس</div>
+                <div class="stat-value" id="statIndexSize">—</div>
+                <small class="stat-sub">Indexes</small>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon total"><i class="fas fa-database"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">الحجم الإجمالي</div>
+                <div class="stat-value" id="statDbSize">—</div>
+                <small class="stat-sub">بيانات + فهارس</small>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon total" style="background:linear-gradient(135deg,#81a1c1,#a3be8c);">
+                <i class="fas fa-table"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-label">عدد الجداول</div>
+                <div class="stat-value" id="statTableCount">—</div>
+                <small class="stat-sub">&nbsp;</small>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon success" style="background:linear-gradient(135deg,#4caf50,#a3be8c);">
+                <i class="fas fa-list-ol"></i>
+            </div>
+            <div class="stat-info">
+                <div class="stat-label">إجمالي السجلات</div>
+                <div class="stat-value" id="statTotalRows">—</div>
+                <small class="stat-sub">COUNT(*) حقيقي</small>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon failed"><i class="fas fa-file-archive"></i></div>
+            <div class="stat-info">
+                <div class="stat-label">آخر نسخة احتياطية</div>
+                <div class="stat-value" id="statLastBackup" style="font-size: 0.95rem;">—</div>
+                <small class="stat-sub">&nbsp;</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Tabs ═══ -->
+    <div class="tabs-container" id="tabsContainer">
+        <button class="tab-btn active" data-tab="backups">
+            <i class="fas fa-file-archive"></i> النسخ الاحتياطية
+        </button>
+        <button class="tab-btn" data-tab="truncate">
+            <i class="fas fa-trash-alt"></i> تفريغ الجداول
+        </button>
+        <button class="tab-btn" data-tab="maintenance">
+            <i class="fas fa-cog"></i> الصيانة
+        </button>
+        <button class="tab-btn" data-tab="details">
+            <i class="fas fa-table"></i> التفاصيل
+        </button>
+    </div>
+
+    <!-- ═══ Tab 1: Backups ═══ -->
+    <div class="tab-content active" id="tabBackups">
+        <section class="maint-section">
+            <div class="maint-section-header">
+                <h2><i class="fas fa-file-archive"></i> النسخ الاحتياطية</h2>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button class="btn-secondary" id="toggleSettingsBtn">
+                        <i class="fas fa-cog"></i> إعدادات
+                    </button>
+                    <button class="btn-primary" id="createBackupBtn">
+                        <i class="fas fa-plus-circle"></i> إنشاء نسخة
+                    </button>
+                </div>
+            </div>
+
+            <div id="settingsContent" class="collapsible-content">
+                <div class="settings-panel">
+                    <h3><i class="fas fa-folder-open"></i> مكان الحفظ والإعدادات</h3>
+                    <div class="settings-grid">
+                        <div class="settings-field full-width">
+                            <label><i class="fas fa-folder"></i> مكان حفظ النسخ</label>
+                            <input type="text" id="settingsDirectory"
+                                   placeholder="مثال: D:/Backups/surgery_center أو backups">
+                            <small>اتركه فارغًا لاستخدام المجلد الافتراضي (backups)</small>
+                        </div>
+                        <div class="settings-field">
+                            <label><i class="fas fa-hashtag"></i> الحد الأقصى للنسخ</label>
+                            <input type="number" id="settingsMaxKeep" min="1" max="100" value="10">
+                            <small>حذف النسخ القديمة فوق الرقم ده</small>
+                        </div>
+                        <div class="settings-field">
+                            <label><i class="fas fa-terminal"></i> مسار mysqldump</label>
+                            <input type="text" id="settingsMysqldump" placeholder="mysqldump">
+                        </div>
+                        <div class="settings-field">
+                            <label><i class="fas fa-terminal"></i> مسار mysql (للاستعادة)</label>
+                            <input type="text" id="settingsMysql" placeholder="mysql">
+                        </div>
+                    </div>
+                    <div class="settings-actions">
+                        <button class="btn-primary" id="saveSettingsBtn">
+                            <i class="fas fa-save"></i> حفظ الإعدادات
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="backupsList"></div>
+        </section>
+    </div>
+
+    <!-- ═══ Tab 2: Truncate ═══ -->
+    <div class="tab-content" id="tabTruncate">
+        <!-- Reset All Banner -->
+        <div class="reset-all-banner">
+            <div class="reset-all-icon">
+                <i class="fas fa-fire"></i>
+            </div>
+            <div class="reset-all-text">
+                <h3>مسح شامل للبيانات اليومية</h3>
+                <p>يحذف <b>كل البيانات</b> ماعدا:
+                    <span class="keep-badge">المستخدمين</span>
+                    <span class="keep-badge">الموظفين</span>
+                    <span class="keep-badge">الغرف</span>
+                    <span class="keep-badge">الأصناف</span>
+                    <span class="keep-badge">الأجهزة</span>
+                </p>
+                <p style="font-size: 0.78rem; color: #7f1d1d; margin-top: 0.3rem;">
+                    <i class="fas fa-info-circle"></i>
+                    يتم الحفاظ أيضاً على:
+                    <span class="keep-badge">فئات الأصناف</span>
+                    <span class="keep-badge">أنواع الأصناف</span>
+                    <span class="keep-badge">وحدات القياس</span>
+                    <span class="keep-badge">المسميات الوظيفية</span>
+                    <span class="keep-badge">أسعار الغرف</span>
+                    <span class="keep-badge">التخصصات</span>
+                    <span class="keep-badge">أنواع العمليات</span>
+                    <span class="keep-badge">الأطباء</span>
+                    <span class="keep-badge">أنواع الصيانة</span>
+                    <span class="keep-badge">رواتب الموظفين</span>
+                </p>
+                <small>مثالي لبداية سنة جديدة أو تنظيف بيانات تجريبية</small>
+            </div>
+            <button class="reset-all-btn" id="resetAllBtn">
+                <i class="fas fa-fire-alt"></i> مسح شامل
+            </button>
+        </div>
+
+        <!-- Selective truncate -->
+        <section class="maint-section">
+            <div class="maint-section-header">
+                <h2><i class="fas fa-trash-alt"></i> تفريغ جداول محددة</h2>
+                <button class="btn-toggle" id="toggleTruncateBtn">
+                    <i class="fas fa-chevron-down"></i>
+                    <span id="toggleTruncateText">عرض الجداول</span>
+                </button>
+            </div>
+            <p class="maint-desc">
+                ⚠️ <b>خطير:</b> سيتم حذف البيانات نهائيًا من الجداول المختارة. اختر بحذر.
+                <br>
+                <small style="color: var(--text-muted);">
+                    <i class="fas fa-link"></i>
+                    الجداول الأساسية (🔗) لها جداول مرتبطة — لو مسحت الأساسي، امسح معه المرتبط.
+                </small>
+            </p>
+
+            <div id="truncateContent" class="collapsible-content">
+                <div class="truncate-toolbar">
+                    <button class="btn-secondary" id="selectAllBtn">
+                        <i class="fas fa-check-double"></i> تحديد الكل
+                    </button>
+                    <button class="btn-secondary" id="deselectAllBtn">
+                        <i class="fas fa-times"></i> إلغاء الكل
+                    </button>
+                    <button class="btn-primary danger-btn" id="truncateBtn">
+                        <i class="fas fa-broom"></i> تنفيذ التفريغ
+                    </button>
+                </div>
+
+                <div id="tablesSelection" class="tables-selection">
+                    <div class="empty-state">جاري التحميل...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ═══ Tab 3: Maintenance ═══ -->
+    <div class="tab-content" id="tabMaintenance">
+        <section class="maint-section">
+            <div class="maint-section-header">
+                <h2><i class="fas fa-cog"></i> صيانة قاعدة البيانات</h2>
+            </div>
+            <p class="maint-desc">
+                عمليات صيانة دورية لتحسين أداء قاعدة البيانات.
+            </p>
+
+            <div class="maint-actions-grid">
+                <div class="maint-action-card">
+                    <div class="action-icon optimize"><i class="fas fa-compress-arrows-alt"></i></div>
+                    <h3>إعادة ترتيب (Repack)</h3>
+                    <p>تنظيف الفراغات + إعادة بناء الجداول + تحديث الإحصائيات</p>
+                    <button class="btn-action-run" id="optimizeAllBtn">
+                        <i class="fas fa-play"></i> تنفيذ OPTIMIZE
+                    </button>
+                    <small>⏱️ قد يأخذ دقائق حسب حجم القاعدة</small>
+                </div>
+
+                <div class="maint-action-card">
+                    <div class="action-icon analyze"><i class="fas fa-chart-line"></i></div>
+                    <h3>تحليل الإحصائيات</h3>
+                    <p>تحديث إحصائيات الجداول لتحسين سرعة الاستعلامات</p>
+                    <button class="btn-action-run" id="analyzeAllBtn">
+                        <i class="fas fa-play"></i> تنفيذ ANALYZE
+                    </button>
+                    <small>⏱️ سريع — ثوانٍ</small>
+                </div>
+
+                <div class="maint-action-card">
+                    <div class="action-icon check"><i class="fas fa-shield-alt"></i></div>
+                    <h3>فحص السلامة</h3>
+                    <p>التأكد من سلامة البيانات وعدم وجود تلف</p>
+                    <button class="btn-action-run" id="checkAllBtn">
+                        <i class="fas fa-play"></i> تنفيذ CHECK
+                    </button>
+                    <small>⏱️ سريع — ثوانٍ</small>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ═══ Tab 4: Details ═══ -->
+    <div class="tab-content" id="tabDetails">
+        <section class="maint-section">
+            <div class="maint-section-header">
+                <h2><i class="fas fa-table"></i> تفاصيل الجداول</h2>
+                <button class="btn-toggle" id="toggleTablesBtn">
+                    <i class="fas fa-chevron-down"></i>
+                    <span id="toggleTablesText">عرض التفاصيل</span>
+                </button>
+            </div>
+            <p class="maint-desc">
+                عرض حجم كل جدول وعدد سجلاته.
+                <br>
+                <small style="color: var(--text-muted);">
+                    <i class="fas fa-info-circle"></i>
+                    يمكن عمل OPTIMIZE لجدول واحد فقط من هنا.
+                </small>
+            </p>
+
+            <div id="tablesDetailsContent" class="collapsible-content">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>الجدول</th>
+                            <th>السجلات</th>
+                            <th>حجم البيانات</th>
+                            <th>حجم الفهارس</th>
+                            <th>الإجمالي</th>
+                            <th>إجراء</th>
+                        </tr>
+                        </thead>
+                        <tbody id="tablesBody">
+                        <tr><td colspan="6" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

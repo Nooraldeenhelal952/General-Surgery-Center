@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>تسجيل الدخول | نظام مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="images/icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="vendor/font-awesome/css/all.min.css">
+    <script src="vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            display: flex; align-items: center; justify-content: center;
+            padding: 1rem; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            perspective: 1200px; background: #0a1a2b; overflow: hidden;
+        }
+        body::before {
+            content: ""; position: fixed; top: -15%; left: -15%;
+            width: 130%; height: 130%;
+            background: linear-gradient(135deg, #0a1a2b 0%, #0f2847 20%, #1a4a6a 45%, #2a7a8a 70%, #4aa5a5 90%, #6ec6c6 100%);
+            z-index: -2; will-change: transform;
+            animation: bgShift 18s ease-in-out infinite alternate;
+        }
+        @keyframes bgShift {
+            0%   { transform: translate3d(0, 0, 0) rotate(0deg); }
+            50%  { transform: translate3d(-4%, -3%, 0) rotate(1.5deg); }
+            100% { transform: translate3d(-2%, -5%, 0) rotate(-1deg); }
+        }
+        .ecg-container { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.15; }
+        .ecg-line { position: absolute; top: 20%; left: -10%; width: 120%; height: 220px; animation: ecgMove 3s linear infinite; will-change: transform; }
+        .ecg-line svg { width: 100%; height: 100%; }
+        .ecg-line:nth-child(2) { top: 55%; animation-delay: 1.5s; opacity: 0.7; }
+        .ecg-line:nth-child(3) { top: 75%; animation-delay: 0.75s; opacity: 0.5; }
+        @keyframes ecgMove { 0%{transform:translateX(0)} 100%{transform:translateX(-200px)} }
+        .surgical-tools { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .surgical-tool { position: absolute; opacity: 0.08; color: #b0e0e0; animation: toolFloat 22s ease-in-out infinite; text-shadow: 0 0 20px rgba(100,200,255,0.3); will-change: transform, opacity; }
+        .surgical-tool:nth-child(1){top:15%;left:10%;font-size:3.5rem;animation-delay:0s}
+        .surgical-tool:nth-child(2){top:70%;left:85%;font-size:3rem;animation-delay:5s}
+        .surgical-tool:nth-child(3){top:85%;left:15%;font-size:2.5rem;animation-delay:10s}
+        @keyframes toolFloat { 0%,100%{transform:translate(0,0) rotate(0deg);opacity:0.06} 25%{transform:translate(25px,-35px) rotate(5deg);opacity:0.12} 50%{transform:translate(-20px,25px) rotate(-3deg);opacity:0.09} 75%{transform:translate(35px,20px) rotate(3deg);opacity:0.1} }
+        .cursor-glow {
+            position: fixed; top: 0; left: 0;
+            width: 280px; height: 280px; border-radius: 50%;
+            background: radial-gradient(circle, rgba(100,200,255,0.15) 0%, rgba(60,180,220,0.08) 30%, rgba(30,150,200,0.04) 60%, transparent 100%);
+            pointer-events: none; z-index: 0; will-change: transform;
+            transform: translate3d(-9999px, -9999px, 0);
+            filter: blur(12px); opacity: 0; transition: opacity 0.3s ease;
+        }
+        .bubbles-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bubble { position: absolute; bottom: -50px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(100,200,255,0.2) 0%, rgba(60,180,220,0.08) 40%, rgba(30,150,200,0.03) 60%, transparent 100%); animation: bubbleRise linear infinite; opacity: 0; will-change: transform, opacity; }
+        .bubble::before { content: ""; position: absolute; top: 20%; left: 20%; width: 30%; height: 30%; border-radius: 50%; background: rgba(255,255,255,0.3); }
+        @keyframes bubbleRise { 0%{transform:translateY(0) translateX(0) scale(0.5);opacity:0} 10%{opacity:1} 50%{transform:translateY(-50vh) translateX(25px) scale(0.8);opacity:0.6} 100%{transform:translateY(-100vh) translateX(-25px) scale(1.2);opacity:0} }
+
+        /* ===== Login Container ===== */
+        .login-container {
+            background: rgba(255,255,255,0.94); border-radius: 2rem;
+            box-shadow: 0 30px 70px rgba(0,20,40,0.3), 0 15px 30px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.7);
+            width: 100%; max-width: 420px; padding: 2rem 1.8rem; position: relative; z-index: 1;
+            border: 1px solid rgba(255,255,255,0.35);
+            max-height: 95vh; overflow-y: auto; transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); will-change: transform; margin: auto;
+            opacity: 0; visibility: hidden;
+        }
+        .login-container.ready {
+            opacity: 1; visibility: visible;
+            animation: containerIn 0.8s cubic-bezier(0.22,1,0.36,1);
+        }
+        .login-container.ready:hover { transform: rotateX(3deg) rotateY(-3deg) translateY(-8px) scale(1.02); box-shadow: 0 45px 90px rgba(0,20,40,0.4), 0 25px 50px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.7); }
+        @keyframes containerIn { from{opacity:0;transform:translateY(40px) scale(0.9) rotateX(10deg)} to{opacity:1;transform:translateY(0) scale(1) rotateX(0deg)} }
+
+        .brand { text-align: center; margin-bottom: 1.8rem; transform-style: preserve-3d; }
+        .brand-icon { background: linear-gradient(135deg, #0f2847 0%, #1a6a7a 60%, #3a9a9a 100%); width: 75px; height: 75px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; box-shadow: 0 15px 35px rgba(15,40,71,0.4), 0 5px 15px rgba(0,0,0,0.15), inset 0 2px 0 rgba(255,255,255,0.3); color: white; font-size: 2rem; animation: heartbeat 3s ease-in-out infinite; position: relative; transform-style: preserve-3d; transition: transform 0.5s ease; will-change: transform; }
+        .brand-icon:hover { transform: scale(1.1) translateZ(30px) rotateY(10deg); }
+        .brand-icon::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; border: 2px solid rgba(15,40,71,0.25); animation: ripple 3s ease-out infinite; }
+        .brand-icon::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; border: 1px solid rgba(15,40,71,0.12); animation: ripple 3s ease-out 0.5s infinite; }
+        @keyframes heartbeat { 0%,100%{transform:scale(1)} 10%{transform:scale(1.05)} 20%{transform:scale(1)} 30%{transform:scale(1.03)} 40%{transform:scale(1)} }
+        @keyframes ripple { 0%{transform:scale(1);opacity:0.8} 100%{transform:scale(1.5);opacity:0} }
+        .brand h1 { font-size: 1.7rem; font-weight: 800; color: #0a1a2b; margin-bottom: 0.2rem; line-height: 1.2; text-shadow: 0 3px 6px rgba(0,0,0,0.08); }
+        .brand p { color: #1a6a7a; font-size: 0.9rem; font-weight: 500; letter-spacing: 0.5px; }
+        .login-form { display: flex; flex-direction: column; gap: 1.2rem; transform-style: preserve-3d; }
+        .input-group { display: flex; align-items: center; background: #ffffff; border-radius: 1.2rem; border: 2px solid #c8e0e8; padding: 0.3rem 0.3rem 0.3rem 1rem; transition: all 0.5s cubic-bezier(0.4,0,0.2,1); transform-style: preserve-3d; box-shadow: 0 4px 15px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.5); position: relative; }
+        .input-group:focus-within { border-color: #1a6a7a; transform: translateZ(25px) scale(1.03); box-shadow: 0 20px 40px rgba(0,0,0,0.15), 0 10px 20px rgba(26,106,122,0.2), 0 0 0 4px rgba(26,106,122,0.1), inset 0 1px 0 rgba(255,255,255,0.5); }
+        .input-group i { color: #6a9aaa; font-size: 1.1rem; width: 24px; text-align: center; margin-left: 0.3rem; transition: all 0.5s cubic-bezier(0.4,0,0.2,1); position: relative; z-index: 1; }
+        .input-group:focus-within i { color: #1a6a7a; transform: scale(1.2) translateZ(15px); }
+        .input-group input { width: 100%; border: none; padding: 0.9rem; font-size: 0.95rem; background: transparent; outline: none; color: #1a2b3c; font-weight: 500; font-family: inherit; position: relative; z-index: 1; }
+        .input-group input::placeholder { color: #a0c0cc; font-weight: 400; transition: all 0.3s; }
+        .input-group:focus-within input::placeholder { opacity: 0.5; transform: translateX(-5px); }
+        .toggle-password { background: transparent; border: none; padding: 0.6rem; cursor: pointer; color: #6a9aaa; font-size: 1rem; border-radius: 0.8rem; transition: all 0.4s ease; display: flex; align-items: center; justify-content: center; margin-left: 0.2rem; flex-shrink: 0; z-index: 1; }
+        .toggle-password:hover { background: #e8f4f8; color: #1a6a7a; transform: scale(1.1); }
+        .toggle-password:active { transform: scale(0.9); }
+        .login-btn { background: linear-gradient(135deg, #0f2847 0%, #1a6a7a 60%, #3a9a9a 100%); color: white; border: none; padding: 1rem; border-radius: 1.2rem; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.5s cubic-bezier(0.4,0,0.2,1); display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 0.3rem; box-shadow: 0 15px 30px rgba(15,40,71,0.3), 0 5px 15px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.2); position: relative; overflow: hidden; transform-style: preserve-3d; }
+        .login-btn::before { content: ""; position: absolute; top: 50%; left: 50%; width: 0; height: 0; background: rgba(255,255,255,0.2); border-radius: 50%; transform: translate(-50%, -50%); transition: width 0.6s, height 0.6s; }
+        .login-btn:hover::before { width: 300px; height: 300px; }
+        .login-btn:hover { background: linear-gradient(135deg, #0a1a2b 0%, #0f2847 40%, #1a6a7a 100%); box-shadow: 0 20px 40px rgba(15,40,71,0.5), 0 10px 20px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.2); transform: translateY(-3px) translateZ(25px); }
+        .login-btn:active { transform: translateY(0) translateZ(10px); box-shadow: 0 5px 15px rgba(15,40,71,0.3), 0 3px 8px rgba(0,0,0,0.2); transition: all 0.1s ease; }
+        .login-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .swal2-popup { border-radius: 1.2rem !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important; font-size: 0.9rem !important; box-shadow: 0 25px 50px rgba(0,0,0,0.25) !important; }
+        .swal2-title { color: #0a1a2b !important; font-size: 1.2rem !important; }
+        .swal2-confirm { background: linear-gradient(135deg, #0f2847 0%, #1a6a7a 100%) !important; border-radius: 0.8rem !important; padding: 0.6rem 1.5rem !important; font-size: 0.9rem !important; box-shadow: 0 5px 15px rgba(15,40,71,0.3) !important; transition: all 0.3s ease !important; }
+        .swal2-confirm:hover { background: linear-gradient(135deg, #0a1a2b 0%, #0f2847 100%) !important; transform: translateY(-2px) !important; box-shadow: 0 8px 20px rgba(15,40,71,0.4) !important; }
+
+        /* ============================================
+           SPLASH — شفاف فوق الخلفية الحية
+           ============================================ */
+        .splash {
+            position: fixed; inset: 0; z-index: 10000;
+            display: flex; align-items: center; justify-content: center;
+            background: transparent;
+            transition: opacity 0.55s ease, visibility 0.55s;
+            overflow: hidden; flex-direction: column;
+            --charge: 0;
+            cursor: pointer; /* تم إضافة المؤشر ليعرف المستخدم أنه قابل للنقر */
+        }
+        .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        .splash-content { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; position: relative; z-index: 1; }
+
+        /* --- 3D Diamond Scene --- */
+        .diamond-scene {
+            width: 220px; height: 220px;
+            perspective: 800px;
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0;
+            animation: diamondAppear 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s forwards;
+        }
+        @keyframes diamondAppear {
+            from { opacity: 0; transform: scale(0.4); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        .diamond-glow {
+            position: absolute; inset: -40px;
+            background: radial-gradient(circle, rgba(110, 210, 230, 0.45) 0%, rgba(58, 154, 170, 0.18) 40%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(22px) brightness(calc(1 + 0.9 * var(--charge, 0)));
+            animation: glowPulse 3.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes glowPulse {
+            0%, 100% { transform: scale(0.85); opacity: 0.6; }
+            50%      { transform: scale(1.18); opacity: 1; }
+        }
+
+        .diamond {
+            position: relative;
+            width: 0; height: 0;
+            transform-style: preserve-3d;
+            will-change: transform;
+            transform: rotateX(-18deg) rotateY(0deg);
+        }
+
+        .diamond-face { position: absolute; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        .diamond-face.crown {
+            width: 57.4px; height: 91.7px;
+            left: 50%; top: 50%;
+            margin-left: -28.7px; margin-top: -91.7px;
+            transform-origin: 50% 100%;
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            transform: rotateY(calc(var(--i) * 45deg)) translateZ(69.3px) rotateX(49.1deg);
+            background: linear-gradient(180deg, rgba(205,248,255,0.92) 0%, rgba(150,225,242,0.80) 30%, rgba(95,185,215,0.72) 70%, rgba(70,160,195,0.68) 100%);
+        }
+        .diamond-face.crown.alt {
+            background: linear-gradient(180deg, rgba(185,238,252,0.88) 0%, rgba(130,208,232,0.76) 30%, rgba(80,170,205,0.68) 70%, rgba(55,140,180,0.62) 100%);
+        }
+        .diamond-face.crown::after {
+            content: ""; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 35% 15%, rgba(255,255,255,0.75) 0%, transparent 45%);
+            pointer-events: none;
+        }
+        .diamond-face.pavilion {
+            width: 57.4px; height: 117.6px;
+            left: 50%; top: 50%;
+            margin-left: -28.7px; margin-top: 0;
+            transform-origin: 50% 0;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform: rotateY(calc(var(--i) * 45deg)) translateZ(69.3px) rotateX(-36.1deg);
+            background: linear-gradient(180deg, rgba(85,175,205,0.78) 0%, rgba(55,135,170,0.72) 40%, rgba(30,95,135,0.78) 75%, rgba(15,65,100,0.85) 100%);
+        }
+        .diamond-face.pavilion.alt {
+            background: linear-gradient(180deg, rgba(70,158,190,0.74) 0%, rgba(45,120,155,0.68) 40%, rgba(22,82,120,0.74) 75%, rgba(10,55,88,0.82) 100%);
+        }
+
+        .splash.charging .diamond-glow {
+            animation-duration: 0.32s;
+        }
+
+        /* --- Splash text --- */
+        .splash-text { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+        .splash-title-wrap { overflow: hidden; padding: 0.1em 0.3em; }
+        .splash-title {
+            font-size: clamp(2rem, 8vw, 3.4rem);
+            font-weight: 800; margin: 0; line-height: 1.15; letter-spacing: 1px;
+            background: linear-gradient(135deg, #b9f0f0 0%, #6ec6c6 35%, #4aa5a5 65%, #3a9a9a 100%);
+            -webkit-background-clip: text; background-clip: text;
+            -webkit-text-fill-color: transparent; color: transparent;
+            filter: drop-shadow(0 4px 12px rgba(0,20,40,0.55)) drop-shadow(0 6px 25px rgba(110,210,230,0.45));
+            clip-path: inset(0 0 0 100%);
+            animation: titleReveal 1.2s cubic-bezier(0.65, 0, 0.35, 1) 0.6s forwards;
+        }
+        @keyframes titleReveal { to { clip-path: inset(0 0 0 0); } }
+        .splash-subtitle {
+            font-size: clamp(0.85rem, 3vw, 1.1rem);
+            color: #c8f2f2; font-weight: 600; letter-spacing: 3px; margin: 0;
+            display: flex; gap: 0.55em; justify-content: center; flex-wrap: wrap;
+            text-shadow: 0 2px 10px rgba(0,20,40,0.75), 0 0 18px rgba(110,210,230,0.35);
+        }
+        .splash-subtitle span {
+            display: inline-block; opacity: 0; transform: translateY(14px); filter: blur(6px);
+            animation: wordIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) calc(1.5s + var(--i) * 0.14s) forwards;
+        }
+        @keyframes wordIn { to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+
+        /* ============================================
+           EXPLOSION
+           ============================================ */
+        .splash.explode .diamond-face { will-change: transform, opacity; }
+
+        .splash.explode .diamond-glow { animation: glowFlash 0.6s ease-out forwards; }
+        @keyframes glowFlash {
+            0%   { transform: scale(1); opacity: 1; filter: blur(22px) brightness(1.9); }
+            30%  { transform: scale(2.4); opacity: 1; filter: blur(8px) brightness(2.6); }
+            100% { transform: scale(4); opacity: 0; filter: blur(30px); }
+        }
+
+        .splash.explode .diamond-face.crown {
+            animation: crownExplode 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+        }
+        @keyframes crownExplode {
+            0%   { opacity: 1; }
+            20%  { opacity: 1; }
+            100% {
+                opacity: 0;
+                transform: rotateY(calc(var(--i) * 45deg)) translateZ(320px)
+                           translateY(calc(-120px - var(--i) * 25px))
+                           rotateX(360deg) scale(0.1);
+            }
+        }
+        .splash.explode .diamond-face.pavilion {
+            animation: pavilionExplode 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+        }
+        @keyframes pavilionExplode {
+            0%   { opacity: 1; }
+            20%  { opacity: 1; }
+            100% {
+                opacity: 0;
+                transform: rotateY(calc(var(--i) * 45deg)) translateZ(320px)
+                           translateY(calc(120px + var(--i) * 25px))
+                           rotateX(-360deg) scale(0.1);
+            }
+        }
+
+        /* ومضة بيضاء */
+        .splash.explode .diamond-scene::before {
+            content: ""; position: absolute; top: 50%; left: 50%;
+            width: 100px; height: 100px; margin: -50px 0 0 -50px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(200,240,255,.7) 30%, rgba(100,200,230,.3) 60%, transparent 75%);
+            animation: flashBurst 0.55s ease-out forwards;
+            pointer-events: none; z-index: 5;
+        }
+        @keyframes flashBurst {
+            0%   { transform: scale(0.1); opacity: 0; }
+            15%  { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(9); opacity: 0; }
+        }
+
+        /* حلقة صدمة */
+        .splash.explode .diamond-scene::after {
+            content: ""; position: absolute; top: 50%; left: 50%;
+            width: 180px; height: 180px; margin: -90px 0 0 -90px;
+            border-radius: 50%;
+            border: 3px solid rgba(150,230,250,.85);
+            box-shadow: 0 0 30px rgba(150,230,250,.5), inset 0 0 20px rgba(150,230,250,.3);
+            animation: shockwave 0.85s cubic-bezier(0.15, 0.6, 0.4, 1) forwards;
+            pointer-events: none; z-index: 4;
+        }
+        @keyframes shockwave {
+            0%   { transform: scale(0.2); opacity: 1; border-width: 6px; }
+            100% { transform: scale(3.5); opacity: 0; border-width: 0.5px; }
+        }
+
+        /* شظايا */
+        .spark {
+            position: absolute; left: 50%; top: 50%;
+            width: var(--sz, 3px); height: var(--sz, 3px);
+            margin: calc(var(--sz, 3px) / -2) 0 0 calc(var(--sz, 3px) / -2);
+            border-radius: 50%;
+            background: radial-gradient(circle, #f0ffff 0%, #a0e0f0 40%, #3a9aaa 75%, transparent 100%);
+            box-shadow: 0 0 8px rgba(150,230,250,.95), 0 0 14px rgba(100,200,230,.6);
+            pointer-events: none; z-index: 6;
+            animation: sparkFly var(--dur, 0.8s) cubic-bezier(0.15, 0.6, 0.4, 1) var(--delay, 0s) forwards;
+            will-change: transform, opacity;
+        }
+        @keyframes sparkFly {
+            0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+            65%  { opacity: 1; }
+            100% { transform: translate(var(--tx, 150px), var(--ty, 150px)) scale(0.2); opacity: 0; }
+        }
+
+        /* النص يتلاشى عند الانفجار */
+        .splash.explode .splash-text { animation: textDisperse 0.5s ease-in 0.1s forwards; }
+        @keyframes textDisperse {
+            to { opacity: 0; transform: translateY(15px) scale(0.94); filter: blur(4px); }
+        }
+
+        /* --- Responsive --- */
+        @media (max-width:480px){
+            body{padding:0.5rem}
+            .login-container{padding:1.5rem 1.2rem;border-radius:1.5rem;max-height:90vh}
+            .login-container.ready:hover{transform:rotateX(2deg) rotateY(-2deg) translateY(-4px)}
+            .input-group:focus-within{transform:translateZ(15px) scale(1.02)}
+            .brand-icon{width:60px;height:60px;font-size:1.8rem}
+            .brand h1{font-size:1.3rem}
+            .brand p{font-size:0.75rem}
+            .input-group input{padding:0.7rem;font-size:0.9rem}
+            .login-btn{padding:0.8rem;font-size:0.95rem}
+            .cursor-glow{width:150px;height:150px}
+            .ecg-line{height:120px}
+            .diamond-scene{width:180px;height:180px}
+        }
+        @media (max-width:380px){
+            .login-container{padding:1rem 0.8rem;border-radius:1.2rem}
+            .brand-icon{width:50px;height:50px;font-size:1.5rem}
+            .brand h1{font-size:1.1rem}
+            .input-group input{padding:0.5rem;font-size:0.8rem}
+            .login-btn{padding:0.6rem;font-size:0.85rem}
+            .ecg-line{height:80px}
+            .diamond-scene{width:160px;height:160px}
+            .splash-subtitle{letter-spacing:1.5px}
+        }
+        @media (max-height:600px){
+            .login-container{padding:1rem 0.8rem;max-height:92vh}
+            .brand{margin-bottom:0.8rem}
+            .brand-icon{width:50px;height:50px;font-size:1.5rem;margin-bottom:0.5rem}
+            .brand h1{font-size:1.2rem}
+            .login-form{gap:0.7rem}
+            .input-group input{padding:0.6rem}
+            .login-btn{padding:0.6rem}
+            .ecg-line{height:80px}
+        }
+        @media (max-height:450px){
+            .login-container{padding:0.6rem 0.6rem;border-radius:1rem;max-height:95vh}
+            .brand-icon{width:40px;height:40px;font-size:1.2rem;margin-bottom:0.3rem}
+            .brand h1{font-size:1rem}
+            .brand p{font-size:0.7rem}
+            .input-group{padding:0.1rem 0.1rem 0.1rem 0.5rem;border-radius:0.8rem}
+            .input-group input{padding:0.4rem;font-size:0.8rem}
+            .login-btn{padding:0.4rem;font-size:0.8rem;margin-top:0.1rem}
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .diamond-glow, .splash-title, .splash-subtitle span,
+            .diamond-scene, .login-container.ready, body::before,
+            .ecg-line, .surgical-tool, .bubble, .brand-icon {
+                animation: none !important;
+            }
+            .splash-title { clip-path: none; }
+            .splash-subtitle span { opacity: 1; transform: none; filter: none; }
+            .diamond-scene { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== Splash ===== -->
+<div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-content">
+        <div class="diamond-scene">
+            <div class="diamond-glow"></div>
+            <div class="diamond" id="diamond">
+                <div class="diamond-face crown"        style="--i:0"></div>
+                <div class="diamond-face crown alt"    style="--i:1"></div>
+                <div class="diamond-face crown"        style="--i:2"></div>
+                <div class="diamond-face crown alt"    style="--i:3"></div>
+                <div class="diamond-face crown"        style="--i:4"></div>
+                <div class="diamond-face crown alt"    style="--i:5"></div>
+                <div class="diamond-face crown"        style="--i:6"></div>
+                <div class="diamond-face crown alt"    style="--i:7"></div>
+                <div class="diamond-face pavilion"     style="--i:0"></div>
+                <div class="diamond-face pavilion alt" style="--i:1"></div>
+                <div class="diamond-face pavilion"     style="--i:2"></div>
+                <div class="diamond-face pavilion alt" style="--i:3"></div>
+                <div class="diamond-face pavilion"     style="--i:4"></div>
+                <div class="diamond-face pavilion alt" style="--i:5"></div>
+                <div class="diamond-face pavilion"     style="--i:6"></div>
+                <div class="diamond-face pavilion alt" style="--i:7"></div>
+            </div>
+        </div>
+        <div class="splash-text">
+            <div class="splash-title-wrap">
+                <h1 class="splash-title">الفيروز</h1>
+            </div>
+            <p class="splash-subtitle">
+                <span style="--i:0">مركز</span>
+                <span style="--i:1">الجراحة</span>
+                <span style="--i:2">العامة</span>
+            </p>
+        </div>
+    </div>
+</div>
+
+<noscript>
+    <style>
+        .splash { display: none !important; }
+        .login-container { opacity: 1 !important; visibility: visible !important; animation: none !important; }
+    </style>
+</noscript>
+
+<!-- خلفية ECG -->
+<div class="ecg-container">
+    <div class="ecg-line">
+        <svg viewBox="0 0 1200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 50 L200 50 L220 50 L240 20 L260 80 L280 50 L300 50 L500 50 L520 50 L540 30 L560 70 L580 50 L600 50 L800 50 L820 50 L840 25 L860 75 L880 50 L900 50 L1100 50 L1200 50" stroke="#8ad0e0" stroke-width="3" fill="none"/>
+        </svg>
+    </div>
+    <div class="ecg-line">
+        <svg viewBox="0 0 1200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 50 L150 50 L170 50 L190 25 L210 75 L230 50 L250 50 L450 50 L470 50 L490 35 L510 65 L530 50 L550 50 L750 50 L770 50 L790 20 L810 80 L830 50 L850 50 L1050 50 L1200 50" stroke="#6ab0c0" stroke-width="2.5" fill="none"/>
+        </svg>
+    </div>
+    <div class="ecg-line">
+        <svg viewBox="0 0 1200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 50 L250 50 L270 50 L290 35 L310 65 L330 50 L350 50 L550 50 L570 50 L590 40 L610 60 L630 50 L650 50 L850 50 L870 50 L890 30 L910 70 L930 50 L950 50 L1150 50 L1200 50" stroke="#5aa0b0" stroke-width="2" fill="none"/>
+        </svg>
+    </div>
+</div>
+
+<div class="surgical-tools">
+    <i class="fas fa-cut surgical-tool"></i>
+    <i class="fas fa-syringe surgical-tool"></i>
+    <i class="fas fa-band-aid surgical-tool"></i>
+</div>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="bubbles-container" id="bubblesContainer"></div>
+
+<!-- Login Container -->
+<div class="login-container">
+    <div class="brand">
+        <div class="brand-icon"><i class="fas fa-stethoscope"></i></div>
+        <h1>مركز الجراحة العامة</h1>
+        <p>نظام إدارة المستخدمين</p>
+    </div>
+
+    <form class="login-form" id="loginForm">
+        <div class="input-group">
+            <i class="fas fa-user-md"></i>
+            <input type="text" id="username" placeholder="اسم المستخدم" required autocomplete="username">
+        </div>
+        <div class="input-group">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="password" placeholder="كلمة المرور" required autocomplete="current-password">
+            <button type="button" class="toggle-password" id="togglePasswordBtn" aria-label="إظهار كلمة المرور">
+                <i class="far fa-eye" id="togglePasswordIcon"></i>
+            </button>
+        </div>
+        <button type="submit" class="login-btn">
+            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+        </button>
+    </form>
+</div>
+
+<script>
+    // ===== Splash: دوران متسارع ثم انفجار =====
+    (function () {
+        const splash = document.getElementById('splash');
+        if (!splash) return;
+        const scene = splash.querySelector('.diamond-scene');
+        const diamond = document.getElementById('diamond');
+        const loginContainer = document.querySelector('.login-container');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReducedMotion) {
+            setTimeout(() => {
+                if (loginContainer) loginContainer.classList.add('ready');
+                splash.classList.add('hide');
+                setTimeout(() => splash.parentNode && splash.remove(), 400);
+            }, 700);
+            return;
+        }
+
+        const RAMP_MS       = 2300;
+        const START_SPEED   = 60;
+        const END_SPEED     = 2400;
+        const CHARGE_AT     = 0.70;
+        const REVEAL_AFTER  = 700;
+
+        let startTs = null;
+        let charging = false;
+        let exploded = false;
+        let rafId = null;
+        let fallbackTimer = null;
+
+        function tick(now) {
+            if (startTs === null) startTs = now;
+            const t = Math.min((now - startTs) / RAMP_MS, 1);
+            const T = RAMP_MS / 1000;
+            const angle = START_SPEED * T * t + (END_SPEED - START_SPEED) * T * Math.pow(t, 4) / 4;
+            const scale = 1 + 0.12 * Math.pow(t, 3);
+
+            diamond.style.transform = `rotateX(-18deg) rotateY(${angle}deg) scale(${scale})`;
+            splash.style.setProperty('--charge', t.toFixed(3));
+
+            if (!charging && t >= CHARGE_AT) {
+                charging = true;
+                splash.classList.add('charging');
+            }
+
+            if (t < 1) {
+                rafId = requestAnimationFrame(tick);
+            } else {
+                // ✅ التعديل هنا: مناداة الدالة مباشرة بدون تغيير exploded مسبقاً
+                triggerExplode();
+            }
+        }
+
+        function spawnSparks() {
+            if (!scene) return;
+            const count = 28;
+            for (let i = 0; i < count; i++) {
+                const s = document.createElement('div');
+                s.className = 'spark';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const dist  = 100 + Math.random() * 200;
+                s.style.setProperty('--tx',    (Math.cos(angle) * dist).toFixed(1) + 'px');
+                s.style.setProperty('--ty',    (Math.sin(angle) * dist).toFixed(1) + 'px');
+                s.style.setProperty('--sz',    (2 + Math.random() * 4).toFixed(1) + 'px');
+                s.style.setProperty('--dur',   (0.65 + Math.random() * 0.5).toFixed(2) + 's');
+                s.style.setProperty('--delay', (Math.random() * 0.12).toFixed(2) + 's');
+                scene.appendChild(s);
+            }
+        }
+
+        function triggerExplode() {
+            if (exploded) return;
+            exploded = true;
+            splash.classList.add('explode');
+            spawnSparks();
+            setTimeout(revealForm, REVEAL_AFTER);
+        }
+
+        function revealForm() {
+            if (loginContainer) loginContainer.classList.add('ready');
+            splash.classList.add('hide');
+            setTimeout(() => splash.parentNode && splash.remove(), 550);
+        }
+
+        function skipSplash() {
+            if (exploded) return;
+            exploded = true;
+            if (rafId) cancelAnimationFrame(rafId);
+            if (fallbackTimer) clearTimeout(fallbackTimer);
+
+            splash.classList.add('explode');
+            spawnSparks();
+            setTimeout(revealForm, 150);
+        }
+
+        splash.addEventListener('click', skipSplash);
+
+        rafId = requestAnimationFrame(tick);
+
+        fallbackTimer = setTimeout(() => { if (!exploded) { triggerExplode(); } }, RAMP_MS + 800);
+    })();
+
+    // ===== إظهار/إخفاء كلمة المرور =====
+    document.getElementById('togglePasswordBtn').addEventListener('click', function() {
+        const p = document.getElementById('password');
+        const icon = document.getElementById('togglePasswordIcon');
+        if (p.type === 'password') {
+            p.type = 'text';
+            icon.classList.remove('fa-eye'); icon.classList.add('fa-eye-slash');
+        } else {
+            p.type = 'password';
+            icon.classList.remove('fa-eye-slash'); icon.classList.add('fa-eye');
+        }
+    });
+
+    // ===== توهج المؤشر =====
+    const cursorGlow = document.getElementById('cursorGlow');
+    let mouseX = -9999, mouseY = -9999, rafPending = false;
+    function updateGlow() {
+        cursorGlow.style.transform = `translate3d(${mouseX - 140}px, ${mouseY - 140}px, 0)`;
+        rafPending = false;
+    }
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX; mouseY = e.clientY;
+        cursorGlow.style.opacity = '1';
+        if (!rafPending) { rafPending = true; requestAnimationFrame(updateGlow); }
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { cursorGlow.style.opacity = '0'; });
+
+    // ===== الفقاعات =====
+    const bubblesContainer = document.getElementById('bubblesContainer');
+    const MAX_BUBBLES = 6;
+    function createBubble() {
+        if (bubblesContainer.children.length >= MAX_BUBBLES) return;
+        const bubble = document.createElement('div');
+        bubble.classList.add('bubble');
+        const size = Math.random() * 30 + 8;
+        const left = Math.random() * 100;
+        const duration = Math.random() * 10 + 10;
+        const delay = Math.random() * 5;
+        bubble.style.width = size + 'px';
+        bubble.style.height = size + 'px';
+        bubble.style.left = left + '%';
+        bubble.style.animationDuration = duration + 's';
+        bubble.style.animationDelay = delay + 's';
+        bubblesContainer.appendChild(bubble);
+        setTimeout(() => bubble.remove(), (duration + delay) * 1000);
+    }
+    for (let i = 0; i < MAX_BUBBLES; i++) setTimeout(() => createBubble(), i * 700);
+    setInterval(createBubble, 3500);
+
+    // ===== تسجيل الدخول =====
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!username) {
+            Swal.fire({ icon: 'warning', title: 'تنبيه', text: 'يرجى إدخال اسم المستخدم', confirmButtonText: 'حسناً' });
+            usernameInput.focus(); return;
+        }
+        if (!password) {
+            Swal.fire({ icon: 'warning', title: 'تنبيه', text: 'يرجى إدخال كلمة المرور', confirmButtonText: 'حسناً' });
+            passwordInput.focus(); return;
+        }
+
+        const loginBtn = document.querySelector('.login-btn');
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> جاري التحقق...';
+
+        try {
+            const res = await fetch('/api/users/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ username, password })
+            });
+
+            let data;
+            const ct = res.headers.get('content-type');
+            data = (ct && ct.includes('application/json')) ? await res.json() : { message: await res.text() };
+
+            if (res.ok) {
+                const role = data.role;
+                let redirectUrl = '/dashboard.html';
+                if (role === 'ADMIN') redirectUrl = 'admin/admin.html';
+                else if (role === 'ACCOUNTANT') redirectUrl = 'accountant/accountant.html';
+                else if (role === 'RECEPTIONIST') redirectUrl = 'reception/receptionist.html';
+                else if (role === 'STOREKEEPER') redirectUrl = 'storekeeper/storekeeper.html';
+                window.location.href = redirectUrl;
+                return;
+            } else {
+                let errorMessage = data.message || 'اسم المستخدم أو كلمة المرور غير صحيحة';
+                if (res.status === 404) errorMessage = 'الخدمة غير متاحة حالياً (404). تأكد من تشغيل السيرفر.';
+                else if (res.status === 500) errorMessage = 'حدث خطأ في السيرفر (500). يرجى المحاولة لاحقاً.';
+                else if (res.status === 401) errorMessage = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+                else if (res.status === 403) errorMessage = data.message || 'الحساب غير نشط، يرجى التواصل مع الإدارة.';
+                Swal.fire({ icon: 'error', title: 'خطأ في تسجيل الدخول', text: errorMessage, confirmButtonText: 'حسناً' });
+            }
+        } catch (err) {
+            Swal.fire({ icon: 'error', title: 'خطأ في الاتصال', text: 'تعذر الاتصال بالسيرفر، يرجى التأكد من تشغيل التطبيق والمحاولة لاحقاً.', confirmButtonText: 'حسناً' });
+            console.error('Fetch error:', err);
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> تسجيل الدخول';
+        }
+    });
+</script>
+</body>
+</html>

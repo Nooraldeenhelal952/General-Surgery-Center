@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>العمليات الجراحية | مركز الجراحة العامة</title>
+    <link rel="icon" type="image/png" href="../images/icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../vendor/font-awesome/css/all.min.css">
+    <script src="../vendor/sweetalert2/sweetalert2.all.min.js" defer></script>
+    <link rel="stylesheet" href="../shared/app.css">
+    <link rel="stylesheet" href="surgeries.css">
+    <link rel="stylesheet" href="../shared/app-effects.css">
+    <script src="../shared/app.js" defer></script>
+    <script src="../shared/app-shortcuts.js" defer></script>
+    <script src="../shared/app-extras.js" defer></script>
+    <script src="../shared/app-modal-effects.js" defer></script>
+    <script src="../shared/app-page-transitions.js" defer></script>
+    <script src="../shared/app-effects.js" defer></script>
+    <script src="surgeries.js" defer></script>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fas fa-stethoscope"></i></div>
+        <h2>مركز الجراحة العامة</h2>
+        <p>لوحة تحكم الاستقبال</p>
+    </div>
+    <nav class="sidebar-nav">
+        <a class="nav-item" href="receptionist.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
+        <a class="nav-item active" href="surgeries.html"><i class="fas fa-procedures"></i><span>العمليات</span></a>
+        <a class="nav-item" href="patients.html"><i class="fas fa-user-injured"></i><span>المرضى</span></a>
+        <a class="nav-item" href="receptionist-rooms.html"><i class="fas fa-door-open"></i><span>الغرف</span></a>
+        <a class="nav-item" href="receptionist-doctors.html"><i class="fas fa-user-doctor"></i><span>الأطباء</span></a>
+        <a class="nav-item" href="receptionist-staff.html"><i class="fas fa-user-md"></i><span>الموظفين</span></a>
+        <a class="nav-item" href="receptionist-invoices.html"><i class="fas fa-file-invoice-dollar"></i><span>الفواتير</span></a>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span></button>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-bar">
+        <h1><i class="fas fa-procedures"></i> العمليات الجراحية</h1>
+        <div class="top-bar-actions"></div>
+    </div>
+
+    <div class="tabs-container" id="tabsContainer">
+        <button class="tab-btn active" data-tab="phase1"><i class="fas fa-hourglass-start"></i> المرحلة الأولى</button>
+        <button class="tab-btn" data-tab="phase2"><i class="fas fa-play-circle"></i> المرحلة الثانية</button>
+        <button class="tab-btn" data-tab="phase3"><i class="fas fa-bed"></i> المرحلة الثالثة</button>
+        <button class="tab-btn" data-tab="completed"><i class="fas fa-check-circle"></i> منتهية</button>
+    </div>
+
+    <div class="tab-content active" id="tab-phase1">
+        <div style="display:flex;gap:0.8rem;margin-bottom:1rem;flex-wrap:wrap;">
+            <button class="btn-primary" id="newSurgeryBtn"><i class="fas fa-plus"></i> إضافة عملية</button>
+            <button class="btn-primary" onclick="openNewPatientModal()"><i class="fas fa-user-plus"></i> إضافة مريض</button>
+        </div>
+        <div class="search-panel">
+            <div class="search-field"><label>رقم العملية</label><input type="text" id="searchId1" placeholder="ID"></div>
+            <div class="search-field"><label>اسم المريض</label><input type="text" id="searchPatient1" placeholder="بحث بالاسم"></div>
+            <div class="search-field"><label>اسم الطبيب</label><input type="text" id="searchDoctor1" placeholder="بحث بالاسم"></div>
+            <div class="search-actions">
+                <button class="btn-search" onclick="searchPhase('phase1')"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" onclick="resetSearch('phase1')"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+        <div class="cards-grid" id="phase1Cards"></div>
+    </div>
+
+    <div class="tab-content" id="tab-phase2">
+        <div class="search-panel">
+            <div class="search-field"><label>رقم العملية</label><input type="text" id="searchId2" placeholder="ID"></div>
+            <div class="search-field"><label>اسم المريض</label><input type="text" id="searchPatient2" placeholder="بحث بالاسم"></div>
+            <div class="search-field"><label>اسم الطبيب</label><input type="text" id="searchDoctor2" placeholder="بحث بالاسم"></div>
+            <div class="search-actions">
+                <button class="btn-search" onclick="searchPhase('phase2')"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" onclick="resetSearch('phase2')"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+        <div class="cards-grid" id="phase2Cards"></div>
+    </div>
+
+    <div class="tab-content" id="tab-phase3">
+        <div class="search-panel">
+            <div class="search-field"><label>رقم العملية</label><input type="text" id="searchId3" placeholder="ID"></div>
+            <div class="search-field"><label>اسم المريض</label><input type="text" id="searchPatient3" placeholder="بحث بالاسم"></div>
+            <div class="search-field"><label>اسم الطبيب</label><input type="text" id="searchDoctor3" placeholder="بحث بالاسم"></div>
+            <div class="search-actions">
+                <button class="btn-search" onclick="searchPhase('phase3')"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" onclick="resetSearch('phase3')"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+        <div class="cards-grid" id="phase3Cards"></div>
+    </div>
+
+    <div class="tab-content" id="tab-completed">
+        <div style="display:flex;gap:0.8rem;margin-bottom:1rem;flex-wrap:wrap;">
+            <button onclick="cleanupCancelledSurgeries()" style="background:linear-gradient(135deg,var(--danger),#d08770);color:white;border:none;padding:0.7rem 1.3rem;border-radius:0.8rem;font-size:0.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:0.5rem;font-family:inherit;box-shadow:0 4px 15px var(--shadow);">
+                <i class="fas fa-broom"></i> مسح كل العمليات الملغاة
+            </button>
+        </div>
+        <div class="search-panel">
+            <div class="search-field"><label>رقم العملية</label><input type="text" id="searchId4" placeholder="ID"></div>
+            <div class="search-field"><label>اسم المريض</label><input type="text" id="searchPatient4" placeholder="بحث بالاسم"></div>
+            <div class="search-field"><label>اسم الطبيب</label><input type="text" id="searchDoctor4" placeholder="بحث بالاسم"></div>
+            <div class="search-actions">
+                <button class="btn-search" onclick="searchPhase('completed')"><i class="fas fa-search"></i> بحث</button>
+                <button class="btn-reset" onclick="resetSearch('completed')"><i class="fas fa-redo"></i> إعادة</button>
+            </div>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th><th>المريض</th><th>الطبيب</th><th>نوع العملية</th>
+                    <th>التاريخ</th><th>أنشأها</th><th>الحالة</th><th>الإجراءات</th>
+                </tr>
+                </thead>
+                <tbody id="completedTableBody">
+                <tr><td colspan="8" style="text-align:center;padding:2rem;">جاري التحميل...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="pagination-bar" id="completedPagination"></div>
+    </div>
+</main>
+
+<!-- Create Surgery Modal -->
+<div class="modal-overlay" id="surgeryModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="surgeryModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-procedures" style="font-size:2rem;color:var(--accent);"></i>
+            <h2>إنشاء عملية جديدة</h2>
+        </div>
+        <form id="surgeryForm" class="form-grid" novalidate>
+
+            <div class="form-field full">
+                <label>المريض</label>
+                <div class="patient-picker">
+                    <div class="picker-input-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="text"
+                               id="patientFilter"
+                               placeholder="ابحث بالاسم أو الهاتف أو الرقم القومي..."
+                               autocomplete="off">
+                        <span class="picker-count" id="patientCount">0</span>
+                    </div>
+                    <select id="patientSelect">
+                        <option value="">— ابدأ الكتابة للبحث —</option>
+                    </select>
+                    <div class="picker-hint" id="patientHint">
+                        <i class="fas fa-info-circle"></i>
+                        <span>اكتب للبحث بالاسم/الهاتف/الرقم القومي</span>
+                    </div>
+                    <button type="button" class="picker-quick-add" onclick="openNewPatientModal()">
+                        <i class="fas fa-user-plus"></i>
+                        مريض غير موجود؟ أضف مريض جديد
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label>الطبيب الجراح</label>
+                <select id="doctorSelect"></select>
+            </div>
+            <div class="form-field">
+                <label>غرفة العمليات</label>
+                <select id="operationRoomSelect"></select>
+            </div>
+            <div class="form-field">
+                <label>نوع العملية</label>
+                <select id="surgeryTypeSelect"></select>
+            </div>
+            <div class="form-field">
+                <label>التاريخ</label>
+                <input type="date" id="surgeryDateInput">
+            </div>
+            <div class="form-field full">
+                <label>ملاحظات</label>
+                <input type="text" id="notesInput" maxlength="500" placeholder="اختياري...">
+            </div>
+
+            <button type="submit" class="btn-save">
+                <i class="fas fa-save"></i> حفظ
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Patient Modal -->
+<div class="modal-overlay" id="newPatientModalOverlay">
+    <div class="modal modal-wide">
+        <button class="modal-close" id="newPatientModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-user-plus" style="font-size:2rem;color:var(--accent);"></i>
+            <h2>إضافة مريض جديد</h2>
+        </div>
+        <form id="newPatientForm" class="form-grid">
+
+            <div class="form-section-title">
+                <i class="fas fa-id-card"></i>
+                <span>البيانات الأساسية</span>
+            </div>
+
+            <div class="form-field full"><label>الاسم الكامل</label><input type="text" id="newPatientName" required></div>
+            <div class="form-field"><label>رقم الهاتف</label><input type="text" id="newPatientPhone" maxlength="11" placeholder="01xxxxxxxxx" required></div>
+            <div class="form-field"><label>الرقم القومي</label><input type="text" id="newPatientNationalId" maxlength="14" placeholder="14 رقم" required></div>
+            <div class="form-field full"><label>العنوان</label><input type="text" id="newPatientAddress"></div>
+            <div class="form-field"><label>تاريخ الميلاد</label><input type="date" id="newPatientDob" required></div>
+            <div class="form-field">
+                <label>النوع</label>
+                <select id="newPatientGender" required>
+                    <option value="">— اختر النوع —</option>
+                    <option value="Male">ذكر</option>
+                    <option value="Female">أنثى</option>
+                </select>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-heartbeat"></i>
+                <span>البيانات الطبية</span>
+                <span class="hint">(اختيارية)</span>
+            </div>
+
+            <div class="form-field">
+                <label>فصيلة الدم <span class="optional">(اختياري)</span></label>
+                <select id="newPatientBloodType">
+                    <option value="">— بدون —</option>
+                    <option value="A_POSITIVE">A+</option>
+                    <option value="A_NEGATIVE">A-</option>
+                    <option value="B_POSITIVE">B+</option>
+                    <option value="B_NEGATIVE">B-</option>
+                    <option value="AB_POSITIVE">AB+</option>
+                    <option value="AB_NEGATIVE">AB-</option>
+                    <option value="O_POSITIVE">O+</option>
+                    <option value="O_NEGATIVE">O-</option>
+                    <option value="UNKNOWN">غير معروف</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label>الحالة الاجتماعية <span class="optional">(اختياري)</span></label>
+                <select id="newPatientMaritalStatus">
+                    <option value="">— بدون —</option>
+                    <option value="SINGLE">أعزب</option>
+                    <option value="MARRIED">متزوج</option>
+                    <option value="DIVORCED">مطلق</option>
+                    <option value="WIDOWED">أرمل</option>
+                </select>
+            </div>
+
+            <div class="form-field full">
+                <label>المهنة <span class="optional">(اختياري)</span></label>
+                <input type="text" id="newPatientOccupation" maxlength="100" placeholder="مثال: مهندس">
+            </div>
+
+            <div class="form-field full">
+                <label>الحساسية <span class="optional">(اختياري)</span></label>
+                <div class="list-input-row">
+                    <input type="text" id="newPatientAllergyInput" placeholder="مثال: بنسلين، لاتكس" maxlength="100">
+                    <button type="button" id="newPatientAddAllergyBtn"><i class="fas fa-plus"></i> إضافة</button>
+                </div>
+                <div class="list-items" id="newPatientAllergiesContainer"></div>
+            </div>
+
+            <div class="form-field full">
+                <label>الأمراض المزمنة <span class="optional">(اختياري)</span></label>
+                <div class="list-input-row">
+                    <input type="text" id="newPatientChronicInput" placeholder="مثال: سكر، ضغط" maxlength="100">
+                    <button type="button" id="newPatientAddChronicBtn"><i class="fas fa-plus"></i> إضافة</button>
+                </div>
+                <div class="list-items" id="newPatientChronicContainer"></div>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-user-shield"></i>
+                <span>ولي الأمر</span>
+                <span class="hint">(للأطفال أو الحالات الخاصة)</span>
+            </div>
+
+            <div class="form-field">
+                <label>اسم ولي الأمر</label>
+                <input type="text" id="newPatientGuardianName" maxlength="100" placeholder="مثال: والد المريض">
+            </div>
+            <div class="form-field">
+                <label>رقم ولي الأمر</label>
+                <input type="text" id="newPatientGuardianPhone" maxlength="11" placeholder="01xxxxxxxxx">
+            </div>
+            <div class="form-field full">
+                <label>صلة القرابة</label>
+                <input type="text" id="newPatientGuardianRelation" maxlength="50" placeholder="مثال: الأب">
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-phone-volume"></i>
+                <span>جهات اتصال الطوارئ</span>
+            </div>
+
+            <div class="form-field full">
+                <div id="emergencyContactsContainer"></div>
+                <button type="button" class="btn-add-emergency" onclick="addEmergencyContactField()">
+                    <i class="fas fa-plus"></i> إضافة جهة اتصال
+                </button>
+            </div>
+
+            <div class="form-section-title">
+                <i class="fas fa-sticky-note"></i>
+                <span>ملاحظات</span>
+            </div>
+
+            <div class="form-field full">
+                <label>ملاحظات إدارية <span class="optional">(اختياري)</span></label>
+                <input type="text" id="newPatientNotes" maxlength="500" placeholder="أي ملاحظات إضافية...">
+            </div>
+
+            <button type="submit" class="btn-save"><i class="fas fa-save"></i> حفظ المريض</button>
+        </form>
+    </div>
+</div>
+
+<!-- Finish Surgery Modal -->
+<div class="modal-overlay" id="finishSurgeryModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="finishSurgeryModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-stop-circle" style="font-size:2rem;color:var(--warning);"></i>
+            <h2>إنهاء الجراحة</h2>
+            <p>سجّل طاقم العمليات واختر غرفة الإفاقة</p>
+        </div>
+        <form id="finishSurgeryForm" class="form-grid">
+            <div class="form-field full">
+                <label>غرفة الإفاقة</label>
+                <select id="recoveryRoomSelect" required></select>
+                <div id="recoveryRoomsInfo" class="info-box" style="margin-top:0.5rem;display:none;"></div>
+            </div>
+            <div class="anesthesia-section">
+                <div class="anesthesia-section">
+                    <div class="anesthesia-section-title">
+                        <i class="fas fa-syringe"></i>
+                        <span>طبيب التخدير ونوع التخدير</span>
+                    </div>
+
+                    <div class="form-field" style="margin-bottom: 0.6rem;">
+                        <label>طبيب التخدير <span class="optional">(اختياري)</span></label>
+                        <select id="anesthesiaDoctorSelect" onchange="handleAnesthesiaDoctorChange()">
+                            <option value="">— بدون طبيب تخدير —</option>
+                        </select>
+                    </div>
+
+                    <div class="form-field" id="anesthesiaTypeField" style="display: none;">
+                        <label>نوع التخدير <span style="color: var(--danger);">*</span></label>
+                        <select id="anesthesiaTypeSelect">
+                            <option value="">— اختر نوع التخدير —</option>
+                        </select>
+                    </div>
+
+                    <div class="anesthesia-hint">
+                        <i class="fas fa-info-circle"></i>
+                        <span>اختيار طبيب التخدير يحوّل حالته إلى "مشغول" حتى إغلاق العملية</span>
+                    </div>
+                </div>
+            </div>
+            <div class="form-field full">
+                <label>طاقم العمليات <span style="color:var(--danger);">*</span></label>
+                <div id="operationsStaffContainer"></div>
+                <div id="operationsStaffInfo" class="info-box" style="margin-top:0.5rem;display:none;"></div>
+                <button type="button" class="btn-primary" onclick="addOperationsStaffRow()" style="margin-top:0.5rem;"><i class="fas fa-plus"></i> إضافة فرد</button>
+            </div>
+            <button type="submit" class="btn-save"><i class="fas fa-check"></i> إنهاء الجراحة والانتقال للمرحلة الثالثة</button>
+        </form>
+    </div>
+</div>
+
+<!-- Complete Surgery Modal -->
+<div class="modal-overlay" id="completeSurgeryModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="completeSurgeryModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-check-double" style="font-size:2rem;color:var(--success);"></i>
+            <h2>إغلاق العملية</h2>
+            <p>سجّل طاقم الإفاقة</p>
+        </div>
+        <form id="completeSurgeryForm" class="form-grid">
+            <div class="form-field full">
+                <label>طاقم الإفاقة <span style="color:var(--danger);">*</span></label>
+                <div id="wardStaffContainer"></div>
+                <div id="wardStaffInfo" class="info-box" style="margin-top:0.5rem;display:none;"></div>
+                <button type="button" class="btn-primary" onclick="addWardStaffRow()" style="margin-top:0.5rem;"><i class="fas fa-plus"></i> إضافة فرد</button>
+            </div>
+            <button type="submit" class="btn-save"><i class="fas fa-check-double"></i> إغلاق العملية</button>
+        </form>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-overlay" id="detailsModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="detailsModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-info-circle" style="font-size:2rem;color:var(--accent);"></i>
+            <h2>تفاصيل العملية</h2>
+            <p id="detailsSubtitle">—</p>
+        </div>
+        <div id="detailsContent"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div></div>
+    </div>
+</div>
+
+<!-- Invoice Modal -->
+<div class="modal-overlay" id="invoiceModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="invoiceModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-file-invoice-dollar" style="font-size:2rem;color:var(--success);"></i>
+            <h2>فاتورة العملية</h2>
+            <p id="invoiceSubtitle">—</p>
+        </div>
+        <div id="invoiceContent"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i> جاري التحميل...</div></div>
+    </div>
+</div>
+
+<!-- ✨ Start Direct Recovery Modal — الإفاقة المباشرة -->
+<div class="modal-overlay" id="startRecoveryModalOverlay">
+    <div class="modal">
+        <button class="modal-close" id="startRecoveryModalClose"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <i class="fas fa-bed" style="font-size:2rem;color:#8b5cf6;"></i>
+            <h2>بدء إفاقة مباشرة</h2>
+            <p>سيتم نقل المريض لغرفة الإفاقة بدون إجراء عملية</p>
+        </div>
+        <form id="startRecoveryForm" class="form-grid">
+            <div class="form-field full">
+                <label>غرفة الإفاقة <span style="color:var(--danger);">*</span></label>
+                <select id="directRecoveryRoomSelect" required></select>
+                <div id="directRecoveryRoomsInfo" class="info-box" style="margin-top:0.5rem;display:none;"></div>
+            </div>
+            <button type="submit" class="btn-save">
+                <i class="fas fa-bed"></i> بدء الإفاقة الآن
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>
